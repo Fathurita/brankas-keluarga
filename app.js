@@ -21,6 +21,7 @@
         'Pajak & Keuangan',
         'Kendaraan',
         'Pendidikan',
+        'Akun Sosial Media',
         'Lainnya',
     ];
 
@@ -30,6 +31,7 @@
         'Pajak & Keuangan': 'cat-pajak',
         'Kendaraan': 'cat-kendaraan',
         'Pendidikan': 'cat-pendidikan',
+        'Akun Sosial Media': 'cat-sosmed',
         'Lainnya': 'cat-lainnya',
     };
 
@@ -75,6 +77,16 @@
                 { label: 'Nama Wajib Pajak', value: '' },
                 { label: 'NIK / NITKU', value: '' },
                 { label: 'KPP Terdaftar', value: '' },
+            ],
+        },
+        sosmed: {
+            title: 'Akun Sosial Media',
+            category: 'Akun Sosial Media',
+            fields: [
+                { label: 'Platform / Aplikasi', value: '' },
+                { label: 'Email / Username', value: '' },
+                { label: 'Password', value: '' },
+                { label: 'No. HP / Pemulihan', value: '' },
             ],
         },
     };
@@ -245,9 +257,15 @@
         };
     }
 
+    function isSensitiveSecretLabel(label) {
+        const lbl = (label || '').toLowerCase();
+        return /\b(password|kata\s*sandi|sandi|passcode|pin)\b/.test(lbl);
+    }
+
     function looksLikeIdNumber(label, value) {
         const lbl = (label || '').toLowerCase();
         const val = (value || '').trim();
+        if (isSensitiveSecretLabel(lbl)) return true;
         if (/(nik|kk|bpjs|npwp|no\.|nomor|kode|rekening|sim|stnk|polisi|pin|nisn)/.test(lbl)) {
             return true;
         }
@@ -573,12 +591,14 @@
                 ? `<span class="inline-flex items-center gap-1 text-xs text-vault-secondary truncate"><i data-lucide="user" class="w-3 h-3 text-vault-subtle shrink-0"></i>${escapeHtml(doc.owner_label)}</span>`
                 : `<span class="text-xs text-vault-subtle">${escapeHtml(formatDateID(doc.created_at))}</span>`;
 
-            // Cuplikan kecil 1 nomor utama untuk dokumen bertipe kartu teks
+            // Cuplikan kecil 1 nomor/akun utama untuk dokumen bertipe kartu teks
             let snippetHtml = '';
             if (doc.doc_type === 'text' && Array.isArray(doc.text_fields) && doc.text_fields.length > 0) {
                 const first = doc.text_fields.find((f) => f && f.value) || doc.text_fields[0];
                 if (first && first.value) {
-                    const maskedPreview = String(first.value);
+                    const maskedPreview = isSensitiveSecretLabel(first.label)
+                        ? '••••••••'
+                        : String(first.value);
                     snippetHtml = `
                         <p class="mt-2 text-[11px] text-vault-subtle truncate font-mono-num bg-vault-muted border border-vault-border/70 rounded-lg px-2 py-1">
                             <span class="font-sans font-medium text-vault-secondary">${escapeHtml(first.label)}:</span>
@@ -648,7 +668,24 @@
                 const label = field.label || `Data ${idx + 1}`;
                 const value = field.value || '—';
                 const isMono = looksLikeIdNumber(label, value);
+                const isSecret = !forExport && !compact && Boolean(field.value) && isSensitiveSecretLabel(label);
+                const displayValue = isSecret ? '••••••••••••' : value;
                 const spanFull = (!compact && (value.length > 34 || label.toLowerCase().includes('alamat'))) ? 'sm:col-span-2' : '';
+
+                const revealBtn = isSecret
+                    ? `<button
+                            type="button"
+                            data-html2canvas-ignore="true"
+                            data-secret-visible="false"
+                            data-secret-value="${escapeHtml(field.value)}"
+                            class="toggle-secret-btn shrink-0 h-7 w-7 rounded-lg bg-white border border-vault-border hover:border-vault-primary hover:text-vault-primary text-vault-secondary inline-flex items-center justify-center transition"
+                            title="Tampilkan ${escapeHtml(label)}"
+                            aria-label="Tampilkan ${escapeHtml(label)}"
+                       >
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                       </button>`
+                    : '';
+
                 const copyBtn = (!forExport && !compact && field.value)
                     ? `<button
                             type="button"
@@ -663,17 +700,21 @@
                        </button>`
                     : '';
 
+                const actionsGroup = (revealBtn || copyBtn)
+                    ? `<div class="shrink-0 flex items-center gap-1.5">${revealBtn}${copyBtn}</div>`
+                    : '';
+
                 return `
                     <div class="structured-field-row rounded-xl ${compact ? 'px-3 py-2' : forExport ? 'px-4 py-3.5' : 'px-3.5 py-3'} ${spanFull} flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <span class="block ${compact ? 'text-[9px]' : 'text-[10px]'} font-semibold uppercase tracking-wider text-vault-subtle">
                                 ${escapeHtml(label)}
                             </span>
-                            <span class="block mt-0.5 ${isMono ? 'font-mono-num tracking-wide' : 'font-sans'} ${compact ? 'text-xs' : forExport ? 'text-[17px]' : 'text-sm sm:text-[15px]'} font-semibold text-vault-ink break-words">
-                                ${escapeHtml(value)}
+                            <span class="field-value-text block mt-0.5 ${isMono ? 'font-mono-num tracking-wide' : 'font-sans'} ${compact ? 'text-xs' : forExport ? 'text-[17px]' : 'text-sm sm:text-[15px]'} font-semibold text-vault-ink break-words">
+                                ${escapeHtml(displayValue)}
                             </span>
                         </div>
-                        ${copyBtn}
+                        ${actionsGroup}
                     </div>
                 `;
             }).join('')
@@ -1748,11 +1789,29 @@
         els['download-jpg-btn'].addEventListener('click', handleDownloadJpgHd);
         els['download-pdf-btn'].addEventListener('click', handleDownloadPdf);
 
-        // Copy field button delegation inside preview modal
+        // Copy & reveal/hide secret field buttons inside preview modal
         els['preview-body'].addEventListener('click', (e) => {
             const copyBtn = e.target.closest('.copy-field-btn');
-            if (!copyBtn) return;
-            copyToClipboard(copyBtn.dataset.copyValue || '', copyBtn.dataset.copyLabel || 'Data');
+            if (copyBtn) {
+                copyToClipboard(copyBtn.dataset.copyValue || '', copyBtn.dataset.copyLabel || 'Data');
+                return;
+            }
+
+            const toggleBtn = e.target.closest('.toggle-secret-btn');
+            if (toggleBtn) {
+                const row = toggleBtn.closest('.structured-field-row');
+                const valueEl = row?.querySelector('.field-value-text');
+                if (!valueEl) return;
+
+                const currentlyVisible = toggleBtn.dataset.secretVisible === 'true';
+                const nextVisible = !currentlyVisible;
+                toggleBtn.dataset.secretVisible = nextVisible ? 'true' : 'false';
+                valueEl.textContent = nextVisible ? (toggleBtn.dataset.secretValue || '') : '••••••••••••';
+                toggleBtn.setAttribute('title', nextVisible ? 'Sembunyikan' : 'Tampilkan');
+                toggleBtn.setAttribute('aria-label', nextVisible ? 'Sembunyikan' : 'Tampilkan');
+                toggleBtn.innerHTML = `<i data-lucide="${nextVisible ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>`;
+                refreshIcons();
+            }
         });
 
         // Delete inline confirm
