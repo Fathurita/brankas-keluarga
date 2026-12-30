@@ -1,0 +1,218 @@
+/* ============================================================================
+   Brankas Dokumen Keluarga — Custom Styles (complements Tailwind CSS CDN)
+   Aesthetic: Calm Archival Family Vault
+   ============================================================================ */
+
+:root {
+    --vault-bg: #f5f4ef;
+    --vault-surface: #ffffff;
+    --vault-surface-muted: #faf9f6;
+    --vault-border: #e4e0d5;
+    --vault-border-strong: #d3cec0;
+    --vault-primary: #16423c;
+    --vault-primary-hover: #0f2f2b;
+    --vault-primary-soft: #eaf2f0;
+    --vault-ink: #1b201e;
+    --vault-ink-secondary: #56605c;
+    --vault-ink-muted: #7f8883;
+    --vault-amber: #8a5a14;
+    --vault-shadow-sm: 0 1px 2px rgba(22, 34, 29, 0.04), 0 1px 3px rgba(22, 34, 29, 0.03);
+    --vault-shadow-md: 0 6px 20px -6px rgba(22, 34, 29, 0.08), 0 2px 6px -2px rgba(22, 34, 29, 0.04);
+    --vault-shadow-lg: 0 24px 48px -12px rgba(18, 30, 25, 0.18), 0 8px 18px -6px rgba(18, 30, 25, 0.08);
+}
+
+html, body {
+    background-color: var(--vault-bg);
+    color: var(--vault-ink);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Soft archival paper wash for Login backdrop */
+.vault-login-backdrop {
+    background:
+        radial-gradient(ellipse 70% 55% at 50% 0%, rgba(22, 66, 60, 0.075), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 90% 95%, rgba(168, 148, 112, 0.09), transparent 65%),
+        var(--vault-bg);
+}
+
+/* Subtle header glass surface */
+.vault-header {
+    background: rgba(245, 244, 239, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(228, 224, 213, 0.9);
+}
+
+/* Quick-Action Document Card */
+.doc-quick-card {
+    background: var(--vault-surface);
+    border: 1px solid var(--vault-border);
+    box-shadow: var(--vault-shadow-sm);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease,
+                background-color 0.18s ease;
+}
+
+.doc-quick-card:hover {
+    transform: translateY(-2px);
+    border-color: #b7c6c2;
+    box-shadow: var(--vault-shadow-md);
+}
+
+.doc-quick-card:active {
+    transform: translateY(0px) scale(0.992);
+}
+
+.doc-quick-card:focus-visible {
+    outline: 2px solid var(--vault-primary);
+    outline-offset: 2px;
+}
+
+.doc-quick-card .card-arrow {
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.doc-quick-card:hover .card-arrow {
+    transform: translateX(3px);
+    color: var(--vault-primary);
+}
+
+/* Modal animations */
+@keyframes vaultFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes vaultModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-backdrop-enter {
+    animation: vaultFadeIn 0.18s ease-out forwards;
+}
+
+.modal-panel-enter {
+    animation: vaultModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: var(--vault-shadow-lg);
+}
+
+/* Toast animations */
+@keyframes toastSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.toast-enter {
+    animation: toastSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Official-style Structured Text Document Card */
+.structured-doc-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+    border: 1px solid #d7d2c5;
+    box-shadow: 0 12px 32px -12px rgba(22, 34, 29, 0.14), 0 2px 6px rgba(22, 34, 29, 0.04);
+    position: relative;
+    overflow: hidden;
+}
+
+.structured-doc-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 6px;
+    background: linear-gradient(90deg, #16423c 0%, #245e55 60%, #8a7549 100%);
+}
+
+.structured-doc-card-seal {
+    background: radial-gradient(circle at 30% 30%, rgba(22, 66, 60, 0.06), rgba(22, 66, 60, 0.02));
+    border: 1px solid rgba(22, 66, 60, 0.12);
+}
+
+.structured-field-row {
+    background-color: #f9f8f4;
+    border: 1px solid #e8e4da;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.structured-field-row:hover {
+    border-color: #cfcabd;
+    background-color: #f4f2ec;
+}
+
+/* Dropzone active state */
+.dropzone-active {
+    border-color: var(--vault-primary) !important;
+    background-color: var(--vault-primary-soft) !important;
+}
+
+/* Scrollbar hiding for horizontal filter bar */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Subtle custom scrollbar for modals & preview panes */
+.vault-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.vault-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.vault-scroll::-webkit-scrollbar-thumb {
+    background: #cbc6b8;
+    border-radius: 9999px;
+}
+.vault-scroll::-webkit-scrollbar-thumb:hover {
+    background: #aea898;
+}
+
+/* Offscreen high-resolution export staging container */
+#export-staging {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Crisp PDF canvas presentation */
+.pdf-page-canvas {
+    box-shadow: 0 10px 28px -10px rgba(22, 34, 29, 0.18), 0 0 0 1px rgba(215, 210, 197, 0.9);
+    background: #ffffff;
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Category pill colors (muted archival tones) */
+.cat-kependudukan { background-color: #e6f0ec; color: #194d3f; }
+.cat-kesehatan    { background-color: #e6eff6; color: #1f4b6e; }
+.cat-pajak        { background-color: #f9efd9; color: #7a4f12; }
+.cat-kendaraan    { background-color: #f1eae2; color: #5d4531; }
+.cat-pendidikan   { background-color: #eceef7; color: #364170; }
+.cat-lainnya      { background-color: #edede7; color: #4d534e; }
