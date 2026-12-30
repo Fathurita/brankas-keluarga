@@ -84,7 +84,7 @@
             category: 'Akun Sosial Media',
             fields: [
                 { label: 'Platform / Aplikasi', value: '' },
-                { label: 'Email / Username', value: '' },
+                { label: 'ID / Email', value: '' },
                 { label: 'Password', value: '' },
                 { label: 'No. HP / Pemulihan', value: '' },
             ],
