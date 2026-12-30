@@ -11,7 +11,7 @@
  */
 window.BRANKAS_CONFIG = {
     SUPABASE_URL: 'https://fokngdsqludvdxiqzkcr.supabase.co',
-    SUPABASE_ANON_KEY: 'fokngdsqludvdxiqzkcr',
+    SUPABASE_ANON_KEY: 'sb_publishable_RECObXLcRLMTF_nU_UeINQ_fPj1ijye',
     STORAGE_BUCKET: 'family-documents',
     // Durasi masa berlaku Signed URL (dalam detik). Semakin singkat semakin aman.
     SIGNED_URL_EXPIRES_IN: 120,
