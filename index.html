@@ -1,418 +1,261 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-mode="light" data-accent="orange">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Brankas Dokumen Keluarga privat untuk menyimpan, melihat pratinjau cepat, dan mengunduh dokumen penting keluarga dalam format JPG HD dan PDF.">
-    <meta name="robots" content="noindex, nofollow">
     <title>Brankas Dokumen Keluarga</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316423C'/%3E%3Cpath d='M16 25s6.5-3.2 6.5-8V10.6L16 8l-6.5 2.6V17c0 4.8 6.5 8 6.5 8z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m13.3 16.4 1.9 1.9 3.6-3.7' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-    <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
 
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-                    },
-                    colors: {
-                        vault: {
-                            bg: '#F5F4EF',
-                            surface: '#FFFFFF',
-                            muted: '#FAF9F6',
-                            border: '#E4E0D5',
-                            borderStrong: '#D3CEC0',
-                            primary: '#16423C',
-                            primaryHover: '#0F2F2B',
-                            soft: '#EAF2F0',
-                            ink: '#1B201E',
-                            secondary: '#56605C',
-                            subtle: '#7F8883',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://tailwindcss.com"></script>
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css?v=20261230">
+    <!-- Custom Theme Styles -->
+    <link rel="stylesheet" href="styles.css">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
-
-    <!-- Supabase JS SDK v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-
-    <!-- html2canvas & jsPDF for HD JPG and PDF downloads -->
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
-
-    <!-- PDF.js for sharp in-modal PDF preview & HD JPG conversion -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <!-- Libraries: Lucide Icons, Supabase JS, PDF.js, html2canvas, jsPDF -->
+    <link href="https://googleapis.com" rel="stylesheet">
+<script src="https://tailwindcss.com"></script>
+<link rel="stylesheet" href="styles.css">
+<script src="https://unpkg.com"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
 </head>
-<body class="min-h-screen antialiased selection:bg-vault-primary selection:text-white">
+<body class="min-h-screen flex flex-col antialiased selection:bg-orange-500 selection:text-white">
 
-    <!-- ===================================================================== -->
-    <!-- INITIAL AUTH CHECK LOADING SCREEN                                     -->
-    <!-- ===================================================================== -->
-    <div id="auth-loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-vault-bg">
-        <div class="w-12 h-12 rounded-2xl bg-vault-primary text-white flex items-center justify-center shadow-sm mb-4">
+    <!-- AUTH LOADING SCREEN -->
+    <div id="auth-loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 p-6" style="background: var(--vault-bg-solid);">
+        <div class="w-12 h-12 rounded-2xl vault-btn-primary flex items-center justify-center">
             <i data-lucide="shield-check" class="w-6 h-6"></i>
         </div>
-        <div class="flex items-center gap-2.5 text-sm font-medium text-vault-secondary">
-            <span class="w-4 h-4 border-2 border-vault-borderStrong border-t-vault-primary rounded-full animate-spin"></span>
+        <div class="flex items-center gap-2.5 text-sm font-medium vault-text-secondary">
+            <span class="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin"></span>
             <span>Memverifikasi akses brankas...</span>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 1. HALAMAN LOGIN AMAN (Tanpa Tombol Daftar / Register)                -->
-    <!-- ===================================================================== -->
-    <main id="login-view" class="hidden min-h-screen vault-login-backdrop flex flex-col items-center justify-center px-4 py-10">
-        <div class="w-full max-w-[410px]">
-            <!-- Brand Identity -->
-            <div class="text-center mb-7">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-vault-primary text-white shadow-md mb-4">
-                    <i data-lucide="shield-check" class="w-7 h-7 stroke-[1.75]"></i>
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight text-vault-ink">Brankas Dokumen Keluarga</h1>
-                <p class="mt-1.5 text-sm text-vault-secondary">Akses privat khusus anggota keluarga terdaftar.</p>
-            </div>
-
-            <!-- Login Card -->
-            <div class="bg-vault-surface border border-vault-border rounded-2xl p-6 sm:p-7 shadow-[0_12px_36px_-16px_rgba(22,34,29,0.14)]">
-                <!-- Peringatan Konfigurasi (hanya muncul bila config.js belum diisi) -->
-                <div id="config-warning" class="hidden mb-5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-xs leading-relaxed text-amber-900">
-                    <div class="flex gap-2.5">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-700"></i>
-                        <div>
-                            <p class="font-semibold">Konfigurasi Supabase belum diisi</p>
-                            <p class="mt-0.5 text-amber-800">
-                                Isi <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">SUPABASE_URL</code> dan
-                                <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">SUPABASE_ANON_KEY</code> di file
-                                <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">config.js</code>, lalu jalankan
-                                <code class="font-mono bg-amber-100 px-1 py-0.5 rounded">schema.sql</code>.
-                            </p>
-                        </div>
+    <!-- LOGIN VIEW -->
+    <main id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md">
+            <div class="doc-quick-card rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-14 h-14 rounded-2xl vault-btn-primary flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i>
                     </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight vault-text-main">Brankas Dokumen Keluarga</h1>
+                    <p class="mt-1.5 text-xs sm:text-sm vault-text-secondary">Akses privat khusus anggota keluarga terdaftar.</p>
                 </div>
 
-                <!-- Error Banner -->
-                <div id="login-error" class="hidden mb-5 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-800 flex items-start gap-2" role="alert">
-                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
+                <!-- Config Warning -->
+                <div id="config-warning" class="hidden mt-5 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+                    <p class="font-semibold">Konfigurasi Supabase belum diisi</p>
+                    <p class="mt-0.5 text-amber-800">Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>config.js</code>.</p>
+                </div>
+
+                <!-- Login Error -->
+                <div id="login-error" class="hidden mt-5 rounded-xl bg-red-50 border border-red-200 p-3 flex items-center gap-2.5 text-xs font-medium text-red-700">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
                     <span id="login-error-text">Email atau kata sandi tidak sesuai.</span>
                 </div>
 
-                <form id="login-form" class="space-y-4" novalidate autocomplete="on">
+                <form id="login-form" class="mt-6 space-y-4">
                     <div>
-                        <label for="login-email" class="block text-xs font-semibold uppercase tracking-wide text-vault-secondary mb-1.5">Email</label>
-                        <div class="relative">
-                            <i data-lucide="mail" class="w-4 h-4 text-vault-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input
-                                type="email"
-                                id="login-email"
-                                name="email"
-                                required
-                                autocomplete="email"
-                                placeholder="nama@keluarga.id"
-                                class="w-full h-11 pl-10 pr-3.5 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                            >
-                        </div>
+                        <label for="login-email" class="block text-xs font-semibold vault-text-secondary mb-1.5">Email</label>
+                        <input id="login-email" type="email" required autocomplete="email" placeholder="nama@email.com" class="w-full h-11 px-3.5 rounded-xl vault-input text-sm focus:outline-none transition">
                     </div>
 
                     <div>
-                        <label for="login-password" class="block text-xs font-semibold uppercase tracking-wide text-vault-secondary mb-1.5">Kata Sandi</label>
+                        <label for="login-password" class="block text-xs font-semibold vault-text-secondary mb-1.5">Kata Sandi</label>
                         <div class="relative">
-                            <i data-lucide="lock" class="w-4 h-4 text-vault-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input
-                                type="password"
-                                id="login-password"
-                                name="password"
-                                required
-                                autocomplete="current-password"
-                                placeholder="••••••••"
-                                class="w-full h-11 pl-10 pr-11 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                            >
-                            <button
-                                type="button"
-                                id="toggle-password-btn"
-                                aria-label="Tampilkan kata sandi"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-vault-subtle hover:text-vault-ink hover:bg-black/5 transition"
-                            >
-                                <i data-lucide="eye" class="w-4 h-4" id="toggle-password-icon"></i>
+                            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full h-11 pl-3.5 pr-11 rounded-xl vault-input text-sm focus:outline-none transition">
+                            <button type="button" id="toggle-password-btn" aria-label="Tampilkan kata sandi" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg vault-text-muted hover:vault-text-main flex items-center justify-center transition">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
 
-                    <button
-                        type="submit"
-                        id="login-submit-btn"
-                        class="w-full h-11 mt-2 rounded-xl bg-vault-primary hover:bg-vault-primaryHover active:scale-[0.99] text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <button type="submit" id="login-submit-btn" class="w-full h-11 rounded-xl vault-btn-primary text-sm font-semibold flex items-center justify-center gap-2 transition disabled:opacity-60">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
                         <span id="login-submit-text">Masuk ke Brankas</span>
                     </button>
                 </form>
 
-                <div class="mt-5 pt-4 border-t border-vault-border/80 flex items-center justify-center gap-1.5 text-[11px] text-vault-subtle">
-                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                    <span>Akun dibuat &amp; dikelola privat oleh administrator.</span>
-                </div>
+                <p class="mt-6 text-center text-[11px] vault-text-muted">
+                    Akun dibuat &amp; dikelola privat oleh administrator.<br>
+                    Terenkripsi via Supabase Auth &amp; Private Storage Signed URL
+                </p>
             </div>
-
-            <p class="text-center text-[11px] text-vault-subtle mt-5">
-                Terenkripsi via Supabase Auth &amp; Private Storage Signed URL
-            </p>
         </div>
     </main>
-
-    <!-- ===================================================================== -->
-    <!-- 2. DASHBOARD ONE-CLICK (Hanya Terbuka Setelah Login Berhasil)         -->
-    <!-- ===================================================================== -->
     <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
-        <!-- Sticky Top Bar -->
         <header class="vault-header sticky top-0 z-30">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-vault-primary text-white flex items-center justify-center shrink-0 shadow-sm">
-                        <i data-lucide="shield-check" class="w-5 h-5 stroke-[1.75]"></i>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl vault-btn-primary flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
-                        <span class="block text-sm sm:text-base font-bold tracking-tight text-vault-ink truncate">Brankas Keluarga</span>
-                        <span id="user-email-badge" class="hidden sm:block text-[11px] text-vault-subtle truncate max-w-[240px]">—</span>
+                        <span class="block text-sm sm:text-base font-extrabold tracking-tight vault-text-main truncate">Brankas Keluarga</span>
+                        <span id="user-email-badge" class="hidden sm:block text-[11px] vault-text-muted truncate">—</span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button
-                        type="button"
-                        id="open-add-modal-btn"
-                        class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-vault-primary hover:bg-vault-primaryHover active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-1.5 transition"
-                    >
+                <div class="flex items-center gap-2 shrink-0 relative">
+                    <button type="button" id="open-add-modal-btn" class="h-9 px-3.5 rounded-full vault-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Tambah Dokumen</span>
                     </button>
-                    <button
-                        type="button"
-                        id="logout-btn"
-                        title="Keluar dari Brankas"
-                        aria-label="Keluar dari Brankas"
-                        class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-vault-surface border border-vault-border hover:border-red-200 hover:bg-red-50 hover:text-red-700 text-vault-secondary text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition"
-                    >
+
+                    <!-- Tombol Pengaturan Tema -->
+                    <button type="button" id="theme-toggle-btn" title="Pengaturan Tema & Mode" class="w-9 h-9 rounded-full vault-btn-outline inline-flex items-center justify-center transition">
+                        <i data-lucide="palette" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Popover Tema -->
+                    <div id="theme-popover" class="hidden absolute right-0 top-12 w-64 rounded-2xl p-4 shadow-xl border z-40" style="background: var(--vault-surface-solid); border-color: var(--vault-border);">
+                        <p class="text-[11px] font-bold uppercase tracking-wider vault-text-muted mb-2">Mode Tampilan</p>
+                        <div class="grid grid-cols-2 gap-1.5 mb-3.5">
+                            <button type="button" id="mode-light-btn" class="mode-switch-btn h-8 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition" style="border-color: var(--vault-border);">
+                                <i data-lucide="sun" class="w-3.5 h-3.5"></i> Terang
+                            </button>
+                            <button type="button" id="mode-dark-btn" class="mode-switch-btn h-8 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition" style="border-color: var(--vault-border);">
+                                <i data-lucide="moon" class="w-3.5 h-3.5"></i> Gelap
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] font-bold uppercase tracking-wider vault-text-muted mb-2">Warna Aksen Device</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" data-accent="orange" title="Oranye" class="accent-swatch-btn w-7 h-7 rounded-full bg-orange-500 transition"></button>
+                            <button type="button" data-accent="blue" title="Cobalt Blue" class="accent-swatch-btn w-7 h-7 rounded-full bg-blue-600 transition"></button>
+                            <button type="button" data-accent="teal" title="Emerald Teal" class="accent-swatch-btn w-7 h-7 rounded-full bg-teal-600 transition"></button>
+                            <button type="button" data-accent="indigo" title="Indigo" class="accent-swatch-btn w-7 h-7 rounded-full bg-indigo-600 transition"></button>
+                            <button type="button" data-accent="sage" title="Forest Sage" class="accent-swatch-btn w-7 h-7 rounded-full bg-green-600 transition"></button>
+                            <button type="button" data-accent="crimson" title="Crimson" class="accent-swatch-btn w-7 h-7 rounded-full bg-rose-600 transition"></button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="logout-btn" title="Keluar" class="w-9 h-9 rounded-full vault-btn-outline inline-flex items-center justify-center transition">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Keluar</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <!-- Main Workspace -->
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-            <!-- Header + Search Row -->
-            <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div class="flex items-start justify-between gap-4">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-vault-ink">Akses Cepat Dokumen</h1>
-                    <p id="vault-summary-text" class="mt-1 text-sm text-vault-secondary">
-                        Klik salah satu tombol untuk membuka pratinjau &amp; mengunduh seketika.
-                    </p>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight vault-text-main">Akses Cepat Dokumen</h1>
+                    <p id="vault-summary-text" class="mt-1 text-xs sm:text-sm vault-text-secondary">Klik kartu untuk membuka, edit, atau mengunduh.</p>
                 </div>
-
-                <!-- Search Input -->
-                <div class="relative w-full md:w-80 lg:w-96 shrink-0">
-                    <i data-lucide="search" class="w-4 h-4 text-vault-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input
-                        type="search"
-                        id="search-input"
-                        placeholder="Cari KK, BPJS, NPWP, Sosmed, pemilik..."
-                        aria-label="Cari dokumen"
-                        class="w-full h-11 pl-10 pr-10 rounded-xl bg-vault-surface border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle shadow-sm focus:outline-none focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                    >
-                    <button
-                        type="button"
-                        id="clear-search-btn"
-                        aria-label="Hapus pencarian"
-                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-vault-subtle hover:text-vault-ink hover:bg-black/5 transition"
-                    >
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Category Filter Strip & Quick Counter -->
-            <section class="flex items-center justify-between gap-3 mb-5">
-                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Filter kategori dokumen">
-                    <!-- Rendered dynamically by JS -->
-                </div>
-                <button
-                    type="button"
-                    id="refresh-docs-btn"
-                    title="Muat ulang daftar dokumen"
-                    aria-label="Muat ulang daftar dokumen"
-                    class="hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-vault-border bg-vault-surface text-vault-subtle hover:text-vault-ink hover:border-vault-borderStrong transition"
-                >
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <button type="button" id="refresh-docs-btn" title="Muat ulang" class="w-9 h-9 rounded-xl vault-btn-outline flex items-center justify-center shrink-0 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
-            </section>
-
-            <!-- Loading Skeleton -->
-            <div id="docs-loading" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-                <div class="h-32 rounded-2xl bg-vault-surface border border-vault-border animate-pulse p-4"></div>
-                <div class="h-32 rounded-2xl bg-vault-surface border border-vault-border animate-pulse p-4"></div>
-                <div class="h-32 rounded-2xl bg-vault-surface border border-vault-border animate-pulse p-4"></div>
-                <div class="h-32 rounded-2xl bg-vault-surface border border-vault-border animate-pulse p-4"></div>
             </div>
 
-            <!-- One-Click Quick-Action Grid -->
-            <section id="docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5" aria-label="Daftar tombol cepat dokumen">
-                <!-- Populated by JS -->
-            </section>
+            <!-- Search Bar -->
+            <div class="mt-5 relative">
+                <i data-lucide="search" class="w-4 h-4 vault-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="search-input" type="search" placeholder="Cari KK, BPJS, NPWP, nama pemilik..." class="w-full h-11 pl-10 pr-10 rounded-2xl vault-input text-sm focus:outline-none transition">
+                <button type="button" id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg vault-text-muted hover:vault-text-main flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
 
-            <!-- Empty State (no docs at all) -->
-            <section id="docs-empty-state" class="hidden bg-vault-surface border border-dashed border-vault-borderStrong rounded-2xl py-14 px-6 text-center">
-                <div class="mx-auto w-12 h-12 rounded-2xl bg-vault-soft text-vault-primary flex items-center justify-center mb-3.5">
-                    <i data-lucide="folder-plus" class="w-6 h-6"></i>
+            <!-- Filter Kategori -->
+            <div id="category-filters" role="tablist" class="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- Loading Skeleton -->
+            <div id="docs-loading" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div class="doc-quick-card rounded-2xl p-4 h-36 animate-pulse"></div>
+                <div class="doc-quick-card rounded-2xl p-4 h-36 animate-pulse"></div>
+                <div class="doc-quick-card rounded-2xl p-4 h-36 animate-pulse"></div>
+            </div>
+
+            <!-- Grid Kartu Dokumen -->
+            <div id="docs-grid" class="hidden mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+            <!-- Empty State -->
+            <div id="docs-empty-state" class="hidden mt-8 doc-quick-card rounded-3xl p-8 text-center max-w-md mx-auto">
+                <div class="mx-auto w-12 h-12 rounded-2xl doc-icon-accent border flex items-center justify-center mb-3">
+                    <i data-lucide="folder-open" class="w-6 h-6"></i>
                 </div>
-                <h2 class="text-base font-semibold text-vault-ink">Brankas Anda masih kosong</h2>
-                <p class="mt-1 text-sm text-vault-secondary max-w-sm mx-auto">
-                    Simpan Kartu Keluarga, KTP, BPJS, NPWP, atau nomor penting lainnya agar siap dibuka dengan sekali klik.
-                </p>
-                <button
-                    type="button"
-                    id="empty-add-btn"
-                    class="mt-5 h-10 px-4 rounded-xl bg-vault-primary hover:bg-vault-primaryHover text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition"
-                >
+                <h2 class="text-base font-bold vault-text-main">Brankas Anda masih kosong</h2>
+                <p class="mt-1 text-xs vault-text-secondary">Simpan Kartu Keluarga, KTP, BPJS, NPWP, atau catatan penting agar siap dibuka kapan saja.</p>
+                <button type="button" id="empty-add-btn" class="mt-4 h-10 px-4 rounded-xl vault-btn-primary text-xs font-semibold inline-flex items-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tambah Dokumen Pertama</span>
                 </button>
-            </section>
+            </div>
 
-            <!-- No Search Result State -->
-            <section id="docs-no-results" class="hidden bg-vault-surface border border-vault-border rounded-2xl py-12 px-6 text-center">
-                <div class="mx-auto w-11 h-11 rounded-xl bg-vault-muted text-vault-subtle flex items-center justify-center mb-3">
-                    <i data-lucide="search-x" class="w-5 h-5"></i>
-                </div>
-                <h2 class="text-sm font-semibold text-vault-ink">Tidak ada dokumen yang cocok</h2>
-                <p class="mt-1 text-xs text-vault-secondary">Coba gunakan kata kunci lain atau pilih kategori Semua.</p>
-                <button
-                    type="button"
-                    id="reset-filter-btn"
-                    class="mt-4 h-9 px-3.5 rounded-lg border border-vault-border hover:bg-vault-muted text-xs font-semibold text-vault-ink transition"
-                >
-                    Reset Pencarian
-                </button>
-            </section>
+            <!-- No Search Results -->
+            <div id="docs-no-results" class="hidden mt-8 doc-quick-card rounded-3xl p-8 text-center max-w-md mx-auto">
+                <h2 class="text-base font-bold vault-text-main">Tidak ada dokumen yang cocok</h2>
+                <p class="mt-1 text-xs vault-text-secondary">Coba gunakan kata kunci lain atau pilih kategori Semua.</p>
+                <button type="button" id="reset-filter-btn" class="mt-4 h-9 px-4 rounded-xl vault-btn-outline text-xs font-semibold">Reset Pencarian</button>
+            </div>
         </main>
 
-        <!-- Minimal Footer -->
-        <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-vault-border/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-vault-subtle">
-            <div class="flex items-center gap-1.5">
-                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                <span>Private Storage aktif — tautan file hanya berlaku sementara melalui Signed URL.</span>
-            </div>
-            <span id="footer-doc-count">0 dokumen tersimpan</span>
+        <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t vault-card-divider flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] vault-text-muted">
+            <span>Private Storage aktif — tautan file hanya berlaku sementara melalui Signed URL.</span>
+            <span id="footer-doc-count" class="font-semibold">0 dokumen tersimpan</span>
         </footer>
     </div>
-
-    <!-- ===================================================================== -->
-    <!-- 3. PREVIEW MODAL (One-Click View + Download JPG HD & PDF)             -->
-    <!-- ===================================================================== -->
-    <div id="preview-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
-        <!-- Backdrop -->
-        <div id="preview-backdrop" class="absolute inset-0 bg-[#131a17]/65 backdrop-blur-[2px] modal-backdrop-enter"></div>
-
-        <!-- Modal Panel -->
-        <div class="relative z-10 w-full max-w-4xl max-h-[94vh] flex flex-col bg-vault-surface rounded-2xl border border-vault-border overflow-hidden modal-panel-enter">
-            <!-- Header -->
-            <div class="px-4 sm:px-6 py-3.5 border-b border-vault-border flex items-start justify-between gap-3 bg-vault-surface shrink-0">
+    <!-- PREVIEW MODAL -->
+    <div id="preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div id="preview-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border flex flex-col overflow-hidden z-10" style="background: var(--vault-surface-solid); border-color: var(--vault-border);">
+            <div class="px-4 sm:px-6 py-3.5 border-b vault-card-divider flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="preview-modal-title" class="text-base sm:text-lg font-bold tracking-tight text-vault-ink truncate">—</h2>
-                        <span id="preview-type-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-vault-soft text-vault-primary"></span>
+                    <div class="flex items-center gap-2">
+                        <h2 id="preview-modal-title" class="text-base sm:text-lg font-bold vault-text-main truncate">—</h2>
+                        <span id="preview-type-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase vault-type-badge">—</span>
                     </div>
-                    <div id="preview-meta" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vault-secondary"></div>
+                    <p id="preview-meta" class="mt-0.5 text-xs vault-text-muted truncate">—</p>
                 </div>
-                <button
-                    type="button"
-                    id="close-preview-btn"
-                    aria-label="Tutup pratinjau"
-                    class="p-2 -mr-1 rounded-xl text-vault-subtle hover:text-vault-ink hover:bg-vault-muted transition shrink-0"
-                >
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" id="close-preview-btn" class="w-8 h-8 rounded-xl vault-btn-outline flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Toolbar (PDF page controls / Image zoom / Copy all) -->
-            <div id="preview-toolbar" class="hidden px-4 sm:px-6 py-2 bg-vault-muted border-b border-vault-border flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-                <div id="preview-toolbar-left" class="flex items-center gap-2"></div>
-                <div id="preview-toolbar-right" class="flex items-center gap-2"></div>
+            <div id="preview-toolbar" class="hidden px-4 sm:px-6 py-2 border-b vault-card-divider flex items-center justify-between gap-2 text-xs" style="background: var(--vault-surface-muted);">
+                <div id="preview-toolbar-left" class="flex items-center gap-1.5"></div>
+                <div id="preview-toolbar-right" class="flex items-center gap-1.5"></div>
             </div>
 
-            <!-- Preview Content Area -->
-            <div id="preview-body" class="flex-1 overflow-auto vault-scroll bg-[#eceae3] p-4 sm:p-6 flex items-start justify-center min-h-[300px]">
-                <!-- Dynamic preview injected by JS: spinner, image, PDF canvas, or structured text card -->
+            <div id="preview-body" class="flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center justify-start min-h-[260px]" style="background: var(--vault-surface-muted);"></div>
+
+            <div id="preview-notes-bar" class="hidden px-4 sm:px-6 py-2.5 border-t vault-card-divider text-xs vault-text-secondary">
+                <span class="font-semibold">Catatan:</span> <span id="preview-notes-text"></span>
             </div>
 
-            <!-- Notes bar (if present) -->
-            <div id="preview-notes-bar" class="hidden px-4 sm:px-6 py-2.5 bg-vault-muted border-t border-vault-border text-xs text-vault-secondary shrink-0">
-                <span class="font-semibold text-vault-ink">Catatan:</span>
-                <span id="preview-notes-text"></span>
-            </div>
-
-            <!-- Footer Actions: Download JPG (HD), Download PDF, Delete -->
-            <div class="px-4 sm:px-6 py-3.5 border-t border-vault-border bg-vault-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-                <!-- Left: Delete action (with inline confirmation) -->
+            <div class="px-4 sm:px-6 py-3 border-t vault-card-divider flex flex-wrap items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        id="delete-doc-btn"
-                        class="h-9 px-3 rounded-xl border border-vault-border hover:border-red-200 hover:bg-red-50 text-vault-secondary hover:text-red-700 text-xs font-medium inline-flex items-center gap-1.5 transition"
-                    >
+                    <button type="button" id="edit-doc-btn" class="h-9 px-3 rounded-xl vault-btn-outline text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Edit</span>
+                    </button>
+                    <button type="button" id="delete-doc-btn" class="h-9 px-3 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold inline-flex items-center gap-1.5 transition">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         <span>Hapus</span>
                     </button>
-                    <div id="delete-confirm-group" class="hidden flex items-center gap-1.5">
-                        <span class="text-xs font-medium text-red-700">Yakin hapus?</span>
-                        <button
-                            type="button"
-                            id="confirm-delete-btn"
-                            class="h-8 px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition"
-                        >
-                            Ya, Hapus
-                        </button>
-                        <button
-                            type="button"
-                            id="cancel-delete-btn"
-                            class="h-8 px-2.5 rounded-lg border border-vault-border hover:bg-vault-muted text-vault-secondary text-xs font-medium transition"
-                        >
-                            Batal
-                        </button>
+                    <div id="delete-confirm-group" class="hidden flex items-center gap-1.5 text-xs">
+                        <span class="font-semibold text-red-600">Yakin hapus?</span>
+                        <button type="button" id="confirm-delete-btn" class="h-8 px-2.5 rounded-lg bg-red-600 text-white font-semibold">Ya, Hapus</button>
+                        <button type="button" id="cancel-delete-btn" class="h-8 px-2.5 rounded-lg vault-btn-outline font-semibold">Batal</button>
                     </div>
                 </div>
 
-                <!-- Right: Mandatory HD JPG & PDF Downloads -->
-                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                    <button
-                        type="button"
-                        id="download-jpg-btn"
-                        class="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-vault-surface border border-vault-primary/30 hover:border-vault-primary hover:bg-vault-soft text-vault-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
+                <div class="flex items-center gap-2">
+                    <button type="button" id="download-jpg-btn" class="h-9 px-3.5 rounded-xl vault-btn-outline text-xs font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-50">
                         <i data-lucide="image-down" class="w-4 h-4"></i>
                         <span>Download JPG (HD)</span>
                     </button>
-                    <button
-                        type="button"
-                        id="download-pdf-btn"
-                        class="flex-1 sm:flex-none h-10 px-4 rounded-xl bg-vault-primary hover:bg-vault-primaryHover text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
+                    <button type="button" id="download-pdf-btn" class="h-9 px-3.5 rounded-xl vault-btn-primary text-xs font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-50">
                         <i data-lucide="file-down" class="w-4 h-4"></i>
                         <span>Download PDF</span>
                     </button>
@@ -421,90 +264,51 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 4. TAMBAH DOKUMEN MODAL (3 Mode: Gambar, PDF, Teks Terstruktur)       -->
-    <!-- ===================================================================== -->
-    <div id="add-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-        <div id="add-backdrop" class="absolute inset-0 bg-[#131a17]/65 backdrop-blur-[2px] modal-backdrop-enter"></div>
-
-        <div class="relative z-10 w-full max-w-2xl max-h-[94vh] flex flex-col bg-vault-surface rounded-2xl border border-vault-border overflow-hidden modal-panel-enter">
-            <!-- Header -->
-            <div class="px-5 sm:px-6 py-4 border-b border-vault-border flex items-center justify-between gap-3 shrink-0">
+    <!-- ADD & EDIT DOCUMENT MODAL -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div id="add-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl border flex flex-col overflow-hidden z-10" style="background: var(--vault-surface-solid); border-color: var(--vault-border);">
+            <div class="px-5 py-4 border-b vault-card-divider flex items-start justify-between gap-3">
                 <div>
-                    <h2 id="add-modal-title" class="text-base sm:text-lg font-bold tracking-tight text-vault-ink">Tambah Dokumen Baru</h2>
-                    <p class="text-xs text-vault-secondary mt-0.5">File disimpan aman ke Private Storage Supabase.</p>
+                    <h2 id="add-modal-title" class="text-base sm:text-lg font-bold vault-text-main">Tambah Dokumen Baru</h2>
+                    <p id="add-modal-subtitle" class="text-xs vault-text-secondary">File disimpan aman ke Private Storage Supabase.</p>
                 </div>
-                <button
-                    type="button"
-                    id="close-add-btn"
-                    aria-label="Tutup form"
-                    class="p-2 -mr-1 rounded-xl text-vault-subtle hover:text-vault-ink hover:bg-vault-muted transition"
-                >
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" id="close-add-btn" class="w-8 h-8 rounded-xl vault-btn-outline flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Scrollable Form -->
-            <form id="add-doc-form" class="flex-1 overflow-auto vault-scroll px-5 sm:px-6 py-5 space-y-5" novalidate>
-                <!-- 3 Mode Segmented Selector -->
-                <div>
-                    <span class="block text-xs font-semibold uppercase tracking-wide text-vault-secondary mb-2">Pilih Jenis Input</span>
-                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-vault-muted border border-vault-border" role="tablist">
-                        <button
-                            type="button"
-                            data-mode="image"
-                            class="mode-tab-btn h-10 px-2 rounded-lg text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition"
-                        >
-                            <i data-lucide="image" class="w-4 h-4 shrink-0"></i>
-                            <span class="truncate">Gambar</span>
+            <form id="add-doc-form" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <div id="add-form-error" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 flex items-center gap-2 text-xs font-medium text-red-700">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="add-form-error-text">—</span>
+                </div>
+
+                <!-- Pilihan Mode Input -->
+                <div id="mode-selector-wrapper">
+                    <label class="block text-xs font-semibold vault-text-secondary mb-1.5">Pilih Jenis Input</label>
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl border" style="background: var(--vault-surface-muted); border-color: var(--vault-border);">
+                        <button type="button" data-mode="image" class="mode-tab-btn h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Gambar
                         </button>
-                        <button
-                            type="button"
-                            data-mode="pdf"
-                            class="mode-tab-btn h-10 px-2 rounded-lg text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition"
-                        >
-                            <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-                            <span class="truncate">PDF</span>
+                        <button type="button" data-mode="pdf" class="mode-tab-btn h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
                         </button>
-                        <button
-                            type="button"
-                            data-mode="text"
-                            class="mode-tab-btn h-10 px-2 rounded-lg text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition"
-                        >
-                            <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
-                            <span class="truncate">Input Teks</span>
+                        <button type="button" data-mode="text" class="mode-tab-btn h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Input Teks
                         </button>
                     </div>
                 </div>
 
-                <!-- Error Box inside form -->
-                <div id="add-form-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-800 flex items-start gap-2" role="alert">
-                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
-                    <span id="add-form-error-text"></span>
-                </div>
-
-                <!-- Common Metadata Fields -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Judul, Kategori, Pemilik -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2">
-                        <label for="doc-title" class="block text-xs font-semibold text-vault-ink mb-1.5">
-                            Nama Dokumen <span class="text-red-600">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="doc-title"
-                            required
-                            maxlength="100"
-                            placeholder="Contoh: Kartu Keluarga, BPJS Ayah, NPWP"
-                            class="w-full h-10 px-3.5 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                        >
+                        <label for="doc-title" class="block text-xs font-semibold vault-text-secondary mb-1">Nama Dokumen *</label>
+                        <input id="doc-title" type="text" required placeholder="Misal: KTP Ayah, KK Keluarga, BPJS..." class="w-full h-10 px-3.5 rounded-xl vault-input text-sm focus:outline-none">
                     </div>
-
                     <div>
-                        <label for="doc-category" class="block text-xs font-semibold text-vault-ink mb-1.5">Kategori</label>
-                        <select
-                            id="doc-category"
-                            class="w-full h-10 px-3 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                        >
+                        <label for="doc-category" class="block text-xs font-semibold vault-text-secondary mb-1">Kategori</label>
+                        <select id="doc-category" class="w-full h-10 px-3 rounded-xl vault-input text-sm focus:outline-none">
                             <option value="Kependudukan">Kependudukan</option>
                             <option value="Kesehatan">Kesehatan</option>
                             <option value="Pajak & Keuangan">Pajak &amp; Keuangan</option>
@@ -514,150 +318,104 @@
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
-
                     <div>
-                        <label for="doc-owner" class="block text-xs font-semibold text-vault-ink mb-1.5">Pemilik / Anggota</label>
-                        <input
-                            type="text"
-                            id="doc-owner"
-                            maxlength="60"
-                            placeholder="Misal: Ayah, Ibu, Keluarga"
-                            class="w-full h-10 px-3.5 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
-                        >
+                        <label for="doc-owner" class="block text-xs font-semibold vault-text-secondary mb-1">Pemilik / Anggota</label>
+                        <input id="doc-owner" type="text" placeholder="Misal: Ayah, Ibu, Fathur" class="w-full h-10 px-3.5 rounded-xl vault-input text-sm focus:outline-none">
                     </div>
                 </div>
 
-                <!-- MODE 1: Upload Gambar (JPG/PNG) -->
-                <div id="panel-mode-image" class="space-y-3">
-                    <label class="block text-xs font-semibold text-vault-ink">
-                        File Gambar (JPG / PNG) <span class="text-red-600">*</span>
-                    </label>
-                    <div
-                        id="image-dropzone"
-                        class="border-2 border-dashed border-vault-borderStrong rounded-2xl p-6 text-center bg-vault-muted hover:border-vault-primary/60 cursor-pointer transition"
-                    >
-                        <input type="file" id="image-file-input" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="hidden">
-                        <div id="image-drop-placeholder">
-                            <div class="mx-auto w-11 h-11 rounded-xl bg-vault-soft text-vault-primary flex items-center justify-center mb-2.5">
-                                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-                            </div>
-                            <p class="text-sm font-medium text-vault-ink">Klik untuk pilih atau seret gambar ke sini</p>
-                            <p class="mt-1 text-xs text-vault-subtle">Mendukung JPG dan PNG • Maksimal 10 MB</p>
-                        </div>
-                        <div id="image-drop-preview" class="hidden">
-                            <img id="image-preview-thumb" src="" alt="Pratinjau gambar terpilih" class="mx-auto max-h-48 rounded-xl border border-vault-border object-contain bg-white mb-2.5">
-                            <p id="image-file-meta" class="text-xs font-medium text-vault-ink"></p>
-                            <button type="button" id="image-clear-btn" class="mt-2 text-xs font-semibold text-red-700 hover:underline">Ganti gambar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MODE 2: Upload PDF -->
-                <div id="panel-mode-pdf" class="hidden space-y-3">
-                    <label class="block text-xs font-semibold text-vault-ink">
-                        File PDF <span class="text-red-600">*</span>
-                    </label>
-                    <div
-                        id="pdf-dropzone"
-                        class="border-2 border-dashed border-vault-borderStrong rounded-2xl p-6 text-center bg-vault-muted hover:border-vault-primary/60 cursor-pointer transition"
-                    >
-                        <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" class="hidden">
-                        <div id="pdf-drop-placeholder">
-                            <div class="mx-auto w-11 h-11 rounded-xl bg-red-50 text-red-700 flex items-center justify-center mb-2.5">
-                                <i data-lucide="file-up" class="w-5 h-5"></i>
-                            </div>
-                            <p class="text-sm font-medium text-vault-ink">Klik untuk pilih atau seret file PDF ke sini</p>
-                            <p class="mt-1 text-xs text-vault-subtle">Format PDF • Maksimal 15 MB</p>
-                        </div>
-                        <div id="pdf-drop-preview" class="hidden">
-                            <div class="mx-auto w-12 h-12 rounded-xl bg-red-50 text-red-700 border border-red-200 flex items-center justify-center mb-2">
-                                <i data-lucide="file-text" class="w-6 h-6"></i>
-                            </div>
-                            <p id="pdf-file-name" class="text-sm font-semibold text-vault-ink break-all"></p>
-                            <p id="pdf-file-meta" class="text-xs text-vault-secondary mt-0.5"></p>
-                            <button type="button" id="pdf-clear-btn" class="mt-2.5 text-xs font-semibold text-red-700 hover:underline">Ganti file PDF</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MODE 3: Input Teks Terstruktur -->
-                <div id="panel-mode-text" class="hidden space-y-4">
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-semibold text-vault-ink">Template Cepat (Opsional)</span>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" data-template="ktp" class="template-chip px-2.5 py-1 rounded-lg bg-vault-muted border border-vault-border hover:border-vault-primary text-[11px] font-medium text-vault-secondary hover:text-vault-primary transition">KTP / NIK</button>
-                                <button type="button" data-template="kk" class="template-chip px-2.5 py-1 rounded-lg bg-vault-muted border border-vault-border hover:border-vault-primary text-[11px] font-medium text-vault-secondary hover:text-vault-primary transition">No. KK</button>
-                                <button type="button" data-template="bpjs" class="template-chip px-2.5 py-1 rounded-lg bg-vault-muted border border-vault-border hover:border-vault-primary text-[11px] font-medium text-vault-secondary hover:text-vault-primary transition">BPJS</button>
-                                <button type="button" data-template="npwp" class="template-chip px-2.5 py-1 rounded-lg bg-vault-muted border border-vault-border hover:border-vault-primary text-[11px] font-medium text-vault-secondary hover:text-vault-primary transition">NPWP</button>
-                                <button type="button" data-template="sosmed" class="template-chip px-2.5 py-1 rounded-lg bg-vault-muted border border-vault-border hover:border-vault-primary text-[11px] font-medium text-vault-secondary hover:text-vault-primary transition">Akun Sosmed</button>
-                            </div>
-                        </div>
-
-                        <div id="text-fields-container" class="space-y-2">
-                            <!-- Dynamic key-value inputs rendered by JS -->
-                        </div>
-
-                        <button
-                            type="button"
-                            id="add-text-field-btn"
-                            class="mt-2.5 h-9 px-3 rounded-xl border border-dashed border-vault-borderStrong hover:border-vault-primary hover:bg-vault-soft text-xs font-semibold text-vault-secondary hover:text-vault-primary inline-flex items-center gap-1.5 transition"
-                        >
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Tambah Baris Data</span>
-                        </button>
-                    </div>
-
-                    <!-- Live Card Preview -->
-                    <div class="pt-2">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wide text-vault-subtle mb-2">Pratinjau Kartu Otomatis</span>
-                        <div id="live-text-card-preview" class="rounded-xl bg-[#eceae3] p-3"></div>
-                    </div>
-                </div>
-
-                <!-- Optional Notes -->
+                <!-- Pemilih Ikon Kartu -->
                 <div>
-                    <label for="doc-notes" class="block text-xs font-semibold text-vault-ink mb-1.5">Catatan Tambahan <span class="font-normal text-vault-subtle">(Opsional)</span></label>
-                    <textarea
-                        id="doc-notes"
-                        rows="2"
-                        maxlength="400"
-                        placeholder="Misal: Faskes tingkat 1, masa berlaku, atau lokasi penyimpanan fisik..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition resize-none"
-                    ></textarea>
+                    <label class="block text-xs font-semibold vault-text-secondary mb-1.5">Pilih Ikon Kartu</label>
+                    <div id="icon-picker-grid" class="grid grid-cols-5 sm:grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <!-- PANEL IMAGE -->
+                <div id="panel-mode-image" class="space-y-2">
+                    <label class="block text-xs font-semibold vault-text-secondary">File Gambar (JPG / PNG) *</label>
+                    <div id="image-dropzone" class="rounded-2xl border-2 border-dashed p-5 text-center cursor-pointer transition" style="border-color: var(--vault-border-strong);">
+                        <input id="image-file-input" type="file" accept="image/jpeg,image/png" class="hidden">
+                        <div id="image-drop-placeholder" class="space-y-1">
+                            <i data-lucide="upload-cloud" class="w-7 h-7 mx-auto vault-text-muted"></i>
+                            <p class="text-xs font-semibold vault-text-main">Klik untuk pilih atau seret gambar ke sini</p>
+                            <p class="text-[11px] vault-text-muted">Mendukung JPG dan PNG • Maksimal 10 MB</p>
+                        </div>
+                        <div id="image-drop-preview" class="hidden flex items-center justify-between gap-3 text-left">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="image-preview-thumb" src="" alt="Preview" class="w-14 h-14 rounded-xl object-cover border">
+                                <p id="image-file-meta" class="text-xs font-medium vault-text-main truncate">—</p>
+                            </div>
+                            <button type="button" id="image-clear-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Ganti gambar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL PDF -->
+                <div id="panel-mode-pdf" class="hidden space-y-2">
+                    <label class="block text-xs font-semibold vault-text-secondary">File PDF *</label>
+                    <div id="pdf-dropzone" class="rounded-2xl border-2 border-dashed p-5 text-center cursor-pointer transition" style="border-color: var(--vault-border-strong);">
+                        <input id="pdf-file-input" type="file" accept="application/pdf" class="hidden">
+                        <div id="pdf-drop-placeholder" class="space-y-1">
+                            <i data-lucide="file-up" class="w-7 h-7 mx-auto vault-text-muted"></i>
+                            <p class="text-xs font-semibold vault-text-main">Klik untuk pilih atau seret file PDF ke sini</p>
+                            <p class="text-[11px] vault-text-muted">Format PDF • Maksimal 15 MB</p>
+                        </div>
+                        <div id="pdf-drop-preview" class="hidden flex items-center justify-between gap-3 text-left">
+                            <div class="min-w-0">
+                                <p id="pdf-file-name" class="text-xs font-bold vault-text-main truncate">—</p>
+                                <p id="pdf-file-meta" class="text-[11px] vault-text-muted">—</p>
+                            </div>
+                            <button type="button" id="pdf-clear-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Ganti file PDF</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL INPUT TEKS -->
+                <div id="panel-mode-text" class="hidden space-y-3">
+                    <div>
+                        <span class="block text-[11px] font-semibold vault-text-muted mb-1.5">Template Cepat (Opsional)</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-template="ktp" class="template-chip px-2.5 py-1 rounded-lg vault-btn-outline text-[11px] font-semibold">KTP / NIK</button>
+                            <button type="button" data-template="kk" class="template-chip px-2.5 py-1 rounded-lg vault-btn-outline text-[11px] font-semibold">No. KK</button>
+                            <button type="button" data-template="bpjs" class="template-chip px-2.5 py-1 rounded-lg vault-btn-outline text-[11px] font-semibold">BPJS</button>
+                            <button type="button" data-template="npwp" class="template-chip px-2.5 py-1 rounded-lg vault-btn-outline text-[11px] font-semibold">NPWP</button>
+                            <button type="button" data-template="sosmed" class="template-chip px-2.5 py-1 rounded-lg vault-btn-outline text-[11px] font-semibold">Akun Sosmed</button>
+                        </div>
+                    </div>
+
+                    <div id="text-fields-container" class="space-y-2"></div>
+
+                    <button type="button" id="add-text-field-btn" class="h-8 px-3 rounded-xl vault-btn-outline text-xs font-semibold inline-flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Baris Data
+                    </button>
+
+                    <div>
+                        <span class="block text-[11px] font-semibold vault-text-muted mb-1.5">Pratinjau Kartu Otomatis</span>
+                        <div id="live-text-card-preview"></div>
+                    </div>
+                </div>
+
+                <!-- Catatan -->
+                <div>
+                    <label for="doc-notes" class="block text-xs font-semibold vault-text-secondary mb-1">Catatan Tambahan (Opsional)</label>
+                    <textarea id="doc-notes" rows="2" placeholder="Keterangan tambahan..." class="w-full p-3 rounded-xl vault-input text-xs sm:text-sm focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="cancel-add-btn" class="h-10 px-4 rounded-xl vault-btn-outline text-xs font-semibold">Batal</button>
+                    <button type="submit" id="save-doc-btn" class="h-10 px-5 rounded-xl vault-btn-primary text-xs font-semibold inline-flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="save-doc-btn-text">Simpan Dokumen</span>
+                    </button>
                 </div>
             </form>
-
-            <!-- Footer -->
-            <div class="px-5 sm:px-6 py-3.5 border-t border-vault-border bg-vault-muted flex items-center justify-end gap-2.5 shrink-0">
-                <button
-                    type="button"
-                    id="cancel-add-btn"
-                    class="h-10 px-4 rounded-xl bg-vault-surface border border-vault-border hover:bg-white text-vault-secondary text-sm font-medium transition"
-                >
-                    Batal
-                </button>
-                <button
-                    type="submit"
-                    form="add-doc-form"
-                    id="save-doc-btn"
-                    class="h-10 px-5 rounded-xl bg-vault-primary hover:bg-vault-primaryHover text-white text-sm font-semibold shadow-sm inline-flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    <span id="save-doc-btn-text">Simpan Dokumen</span>
-                </button>
-            </div>
         </div>
     </div>
 
-    <!-- Offscreen container for HD JPG / PDF card rendering -->
     <div id="export-staging" aria-hidden="true"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none" aria-live="polite"></div>
-
-    <!-- App Scripts -->
-    <script src="config.js" defer></script>
-    <script src="app.js?v=20261230" defer></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
