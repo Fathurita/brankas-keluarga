@@ -84,12 +84,95 @@
             category: 'Akun Sosial Media',
             fields: [
                 { label: 'Platform / Aplikasi', value: '' },
-                { label: 'Email / Username', value: '' },
+                { label: 'ID / Email', value: '' },
                 { label: 'Password', value: '' },
                 { label: 'No. HP / Pemulihan', value: '' },
             ],
         },
     };
+
+    const THEME_STORAGE_KEY = 'brankas_theme_settings_v1';
+    const DOC_ICON_STORAGE_KEY = 'brankas_doc_icons_v1';
+
+    const THEMES = [
+        {
+            id: 'cobalt',
+            name: 'Light Grey & Cobalt Blue',
+            accent: '#2563EB',
+            bgLight: 'linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%)',
+            bgDark: 'linear-gradient(135deg, #0F141D 0%, #161F30 100%)',
+        },
+        {
+            id: 'emerald',
+            name: 'Light Grey & Emerald Teal',
+            accent: '#0D9488',
+            bgLight: 'linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%)',
+            bgDark: 'linear-gradient(135deg, #0E1516 0%, #132223 100%)',
+        },
+        {
+            id: 'indigo',
+            name: 'Slate Grey & Indigo Violet',
+            accent: '#4F46E5',
+            bgLight: 'linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 100%)',
+            bgDark: 'linear-gradient(135deg, #11131E 0%, #191D30 100%)',
+        },
+        {
+            id: 'terracotta',
+            name: 'Warm Stone & Terracotta',
+            accent: '#C2410C',
+            bgLight: 'linear-gradient(135deg, #EFEAE2 0%, #E2D9CC 100%)',
+            bgDark: 'linear-gradient(135deg, #171311 0%, #241C18 100%)',
+        },
+        {
+            id: 'sage',
+            name: 'Soft Grey & Forest Sage',
+            accent: '#166534',
+            bgLight: 'linear-gradient(135deg, #EDF1EE 0%, #DFE7E1 100%)',
+            bgDark: 'linear-gradient(135deg, #101612 0%, #17211B 100%)',
+        },
+        {
+            id: 'crimson',
+            name: 'Cool Grey & Crimson Coral',
+            accent: '#E11D48',
+            bgLight: 'linear-gradient(135deg, #F1F3F6 0%, #E4E8EE 100%)',
+            bgDark: 'linear-gradient(135deg, #171115 0%, #24171E 100%)',
+        },
+        {
+            id: 'amber',
+            name: 'Silver Grey & Royal Amber',
+            accent: '#D97706',
+            bgLight: 'linear-gradient(135deg, #E2E5E9 0%, #D5D9E0 100%)',
+            bgDark: 'linear-gradient(135deg, #151411 0%, #211D16 100%)',
+        },
+        {
+            id: 'obsidian',
+            name: 'Pure Grey & Obsidian Monochrome',
+            accent: '#18181B',
+            bgLight: 'linear-gradient(135deg, #F4F4F5 0%, #E4E4E7 100%)',
+            bgDark: 'linear-gradient(135deg, #0D0D10 0%, #18181C 100%)',
+        },
+    ];
+
+    const ICON_CHOICES = [
+        { name: 'file-text', label: 'Dokumen' },
+        { name: 'image', label: 'Foto / Gambar' },
+        { name: 'credit-card', label: 'Kartu' },
+        { name: 'id-card', label: 'KTP / ID' },
+        { name: 'users', label: 'Keluarga' },
+        { name: 'heart-pulse', label: 'Kesehatan' },
+        { name: 'landmark', label: 'Pajak / Bank' },
+        { name: 'car', label: 'Kendaraan' },
+        { name: 'graduation-cap', label: 'Pendidikan' },
+        { name: 'home', label: 'Rumah / Properti' },
+        { name: 'key-round', label: 'Kunci / Akses' },
+        { name: 'lock', label: 'Privasi' },
+        { name: 'shield-check', label: 'Asuransi / Resmi' },
+        { name: 'globe', label: 'Sosial Media' },
+        { name: 'smartphone', label: 'Aplikasi / HP' },
+        { name: 'mail', label: 'Email' },
+        { name: 'briefcase', label: 'Pekerjaan' },
+        { name: 'award', label: 'Sertifikat' },
+    ];
 
     // ------------------------------------------------------------------------
     // STATE APLIKASI
@@ -101,6 +184,10 @@
         documents: [],
         activeCategory: 'Semua',
         searchQuery: '',
+        theme: 'emerald',
+        colorMode: 'light',
+        customIcons: {},
+        selectedAddIcon: '',
         addMode: 'image', // 'image' | 'pdf' | 'text'
         selectedImageFile: null,
         selectedImagePreviewUrl: null,
@@ -132,26 +219,29 @@
     function cacheElements() {
         const ids = [
             'auth-loading',
-            'login-view', 'config-warning', 'login-error', 'login-error-text',
+            'login-view', 'login-theme-btn', 'config-warning', 'login-error', 'login-error-text',
             'login-form', 'login-email', 'login-password', 'toggle-password-btn',
             'toggle-password-icon', 'login-submit-btn', 'login-submit-text',
-            'dashboard-view', 'user-email-badge', 'open-add-modal-btn', 'logout-btn',
+            'dashboard-view', 'user-email-badge', 'open-theme-modal-btn', 'open-add-modal-btn', 'logout-btn',
             'vault-summary-text', 'search-input', 'clear-search-btn', 'category-filters',
             'refresh-docs-btn', 'docs-loading', 'docs-grid', 'docs-empty-state',
             'empty-add-btn', 'docs-no-results', 'reset-filter-btn', 'footer-doc-count',
             'preview-modal', 'preview-backdrop', 'preview-modal-title', 'preview-type-badge',
+            'change-preview-icon-btn', 'preview-icon-picker-bar', 'reset-preview-icon-btn', 'preview-icon-grid',
             'preview-meta', 'close-preview-btn', 'preview-toolbar', 'preview-toolbar-left',
             'preview-toolbar-right', 'preview-body', 'preview-notes-bar', 'preview-notes-text',
             'delete-doc-btn', 'delete-confirm-group', 'confirm-delete-btn', 'cancel-delete-btn',
             'download-jpg-btn', 'download-pdf-btn',
             'add-modal', 'add-backdrop', 'close-add-btn', 'add-doc-form', 'add-form-error',
             'add-form-error-text', 'doc-title', 'doc-category', 'doc-owner', 'doc-notes',
+            'add-icon-picker', 'add-icon-selected-label',
             'panel-mode-image', 'image-dropzone', 'image-file-input', 'image-drop-placeholder',
             'image-drop-preview', 'image-preview-thumb', 'image-file-meta', 'image-clear-btn',
             'panel-mode-pdf', 'pdf-dropzone', 'pdf-file-input', 'pdf-drop-placeholder',
             'pdf-drop-preview', 'pdf-file-name', 'pdf-file-meta', 'pdf-clear-btn',
             'panel-mode-text', 'text-fields-container', 'add-text-field-btn',
             'live-text-card-preview', 'cancel-add-btn', 'save-doc-btn', 'save-doc-btn-text',
+            'theme-modal', 'theme-backdrop', 'close-theme-btn', 'done-theme-btn', 'theme-grid',
             'export-staging', 'toast-container',
         ];
         ids.forEach((id) => {
@@ -255,6 +345,210 @@
             icon: 'credit-card',
             iconBg: 'bg-amber-50 text-amber-800 border-amber-200/80',
         };
+    }
+
+    // ------------------------------------------------------------------------
+    // TEMA LOKAL (PER-DEVICE) & IKON CARD KUSTOM
+    // ------------------------------------------------------------------------
+    function loadThemeSettings() {
+        let savedTheme = 'emerald';
+        let savedMode = 'light';
+        try {
+            const raw = localStorage.getItem(THEME_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && THEMES.some((t) => t.id === parsed.theme)) {
+                    savedTheme = parsed.theme;
+                }
+                if (parsed && (parsed.colorMode === 'light' || parsed.colorMode === 'dark')) {
+                    savedMode = parsed.colorMode;
+                }
+            }
+        } catch {
+            // Abaikan error storage (misal private mode)
+        }
+        applyTheme(savedTheme, savedMode, false);
+    }
+
+    function saveThemeSettings() {
+        try {
+            localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({
+                theme: state.theme,
+                colorMode: state.colorMode,
+            }));
+        } catch {
+            // Abaikan jika localStorage penuh / diblokir
+        }
+    }
+
+    function applyTheme(themeId, colorMode, persist = true) {
+        const validTheme = THEMES.some((t) => t.id === themeId) ? themeId : 'emerald';
+        const validMode = colorMode === 'dark' ? 'dark' : 'light';
+        state.theme = validTheme;
+        state.colorMode = validMode;
+
+        document.documentElement.setAttribute('data-theme', validTheme);
+        document.documentElement.setAttribute('data-mode', validMode);
+
+        if (persist) {
+            saveThemeSettings();
+        }
+        if (els['theme-modal'] && !els['theme-modal'].classList.contains('hidden')) {
+            renderThemeModalOptions();
+        }
+    }
+
+    function openThemeModal() {
+        renderThemeModalOptions();
+        els['theme-modal'].classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        refreshIcons();
+    }
+
+    function closeThemeModal() {
+        els['theme-modal'].classList.add('hidden');
+        if (els['preview-modal'].classList.contains('hidden') && els['add-modal'].classList.contains('hidden')) {
+            document.body.classList.remove('overflow-hidden');
+        }
+    }
+
+    function renderThemeModalOptions() {
+        document.querySelectorAll('.color-mode-btn').forEach((btn) => {
+            const isActive = btn.dataset.colorMode === state.colorMode;
+            if (isActive) {
+                btn.classList.add('bg-vault-surface', 'text-vault-primary', 'shadow-sm', 'border', 'border-vault-border');
+                btn.classList.remove('text-vault-secondary', 'hover:text-vault-ink');
+            } else {
+                btn.classList.remove('bg-vault-surface', 'text-vault-primary', 'shadow-sm', 'border', 'border-vault-border');
+                btn.classList.add('text-vault-secondary', 'hover:text-vault-ink');
+            }
+        });
+
+        if (!els['theme-grid']) return;
+        const isDark = state.colorMode === 'dark';
+
+        els['theme-grid'].innerHTML = THEMES.map((t) => {
+            const isSelected = state.theme === t.id;
+            const swatchBg = isDark ? t.bgDark : t.bgLight;
+            const ringClass = isSelected
+                ? 'border-vault-primary ring-2 ring-vault-primary/25 bg-vault-muted'
+                : 'border-vault-border hover:border-vault-borderStrong bg-vault-surface';
+            return `
+                <button
+                    type="button"
+                    data-theme-id="${escapeHtml(t.id)}"
+                    class="theme-card-btn w-full text-left rounded-xl border p-3 flex items-center gap-3 transition ${ringClass}"
+                >
+                    <span
+                        class="w-10 h-10 rounded-lg shrink-0 border border-black/10 flex items-center justify-center shadow-inner"
+                        style="background: ${swatchBg};"
+                    >
+                        <span class="w-4 h-4 rounded-full shadow-sm border border-white/60" style="background-color: ${t.accent};"></span>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-xs font-semibold text-vault-ink leading-snug truncate">${escapeHtml(t.name)}</span>
+                        <span class="block text-[10px] text-vault-subtle mt-0.5">${isSelected ? 'Sedang aktif' : 'Klik untuk terapkan'}</span>
+                    </div>
+                    ${isSelected ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-vault-primary shrink-0"></i>' : ''}
+                </button>
+            `;
+        }).join('');
+
+        refreshIcons();
+    }
+
+    function loadCustomIcons() {
+        try {
+            const raw = localStorage.getItem(DOC_ICON_STORAGE_KEY);
+            state.customIcons = raw ? (JSON.parse(raw) || {}) : {};
+        } catch {
+            state.customIcons = {};
+        }
+    }
+
+    function saveCustomIcons() {
+        try {
+            localStorage.setItem(DOC_ICON_STORAGE_KEY, JSON.stringify(state.customIcons));
+        } catch {
+            // Abaikan jika localStorage penuh
+        }
+    }
+
+    function getDocIcon(doc) {
+        const custom = doc && doc.id ? state.customIcons[String(doc.id)] : '';
+        if (custom && ICON_CHOICES.some((i) => i.name === custom)) {
+            return custom;
+        }
+        return getDocTypeInfo(doc?.doc_type).icon;
+    }
+
+    function setDocCustomIcon(docId, iconName) {
+        if (!docId) return;
+        if (!iconName) {
+            delete state.customIcons[String(docId)];
+        } else {
+            state.customIcons[String(docId)] = iconName;
+        }
+        saveCustomIcons();
+    }
+
+    function renderAddIconPicker() {
+        if (!els['add-icon-picker']) return;
+        const selected = state.selectedAddIcon;
+        const labelObj = ICON_CHOICES.find((i) => i.name === selected);
+        els['add-icon-selected-label'].textContent = labelObj ? labelObj.label : 'Otomatis';
+
+        const autoBtn = `
+            <button
+                type="button"
+                data-add-icon=""
+                title="Ikon Otomatis"
+                class="add-icon-btn h-9 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 transition ${!selected ? 'bg-vault-primary text-white border-vault-primary shadow-sm' : 'bg-vault-surface text-vault-secondary border-vault-border hover:border-vault-primary'}"
+            >
+                <span>Auto</span>
+            </button>
+        `;
+
+        const iconBtns = ICON_CHOICES.map((ic) => {
+            const isActive = selected === ic.name;
+            return `
+                <button
+                    type="button"
+                    data-add-icon="${escapeHtml(ic.name)}"
+                    title="${escapeHtml(ic.label)}"
+                    aria-label="${escapeHtml(ic.label)}"
+                    class="add-icon-btn w-9 h-9 rounded-lg border flex items-center justify-center transition ${isActive ? 'bg-vault-primary text-white border-vault-primary shadow-sm' : 'bg-vault-surface text-vault-secondary border-vault-border hover:border-vault-primary hover:text-vault-primary'}"
+                >
+                    <i data-lucide="${escapeHtml(ic.name)}" class="w-4 h-4"></i>
+                </button>
+            `;
+        }).join('');
+
+        els['add-icon-picker'].innerHTML = autoBtn + iconBtns;
+        refreshIcons();
+    }
+
+    function renderPreviewIconPicker() {
+        const doc = state.preview.doc;
+        if (!doc || !els['preview-icon-grid']) return;
+        const currentIcon = getDocIcon(doc);
+
+        els['preview-icon-grid'].innerHTML = ICON_CHOICES.map((ic) => {
+            const isActive = currentIcon === ic.name;
+            return `
+                <button
+                    type="button"
+                    data-preview-icon="${escapeHtml(ic.name)}"
+                    title="${escapeHtml(ic.label)}"
+                    aria-label="${escapeHtml(ic.label)}"
+                    class="preview-icon-btn w-9 h-9 rounded-lg border flex items-center justify-center transition ${isActive ? 'bg-vault-primary text-white border-vault-primary shadow-sm' : 'bg-vault-surface text-vault-secondary border-vault-border hover:border-vault-primary hover:text-vault-primary'}"
+                >
+                    <i data-lucide="${escapeHtml(ic.name)}" class="w-4 h-4"></i>
+                </button>
+            `;
+        }).join('');
+
+        refreshIcons();
     }
 
     function isSensitiveSecretLabel(label) {
@@ -586,6 +880,7 @@
 
         els['docs-grid'].innerHTML = filtered.map((doc) => {
             const typeInfo = getDocTypeInfo(doc.doc_type);
+            const cardIcon = getDocIcon(doc);
             const catClass = getCategoryClass(doc.category);
             const ownerHtml = doc.owner_label
                 ? `<span class="inline-flex items-center gap-1 text-xs text-vault-secondary truncate"><i data-lucide="user" class="w-3 h-3 text-vault-subtle shrink-0"></i>${escapeHtml(doc.owner_label)}</span>`
@@ -616,8 +911,8 @@
                 >
                     <div>
                         <div class="flex items-start justify-between gap-2.5">
-                            <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${typeInfo.iconBg}">
-                                <i data-lucide="${typeInfo.icon}" class="w-5 h-5 stroke-[1.75]"></i>
+                            <div class="doc-card-icon-box w-10 h-10 rounded-xl border border-vault-primary/20 bg-vault-primary/10 text-vault-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="${escapeHtml(cardIcon)}" class="w-5 h-5 stroke-[1.75]"></i>
                             </div>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-vault-muted text-vault-secondary border border-vault-border/80">
                                 ${typeInfo.badge}
@@ -799,6 +1094,7 @@
         els['preview-toolbar'].classList.add('hidden');
         els['preview-toolbar-left'].innerHTML = '';
         els['preview-toolbar-right'].innerHTML = '';
+        els['preview-icon-picker-bar']?.classList.add('hidden');
         els['delete-confirm-group'].classList.add('hidden');
         els['delete-doc-btn'].classList.remove('hidden');
     }
@@ -1429,6 +1725,8 @@
         els['add-doc-form'].reset();
         clearSelectedImage();
         clearSelectedPdf();
+        state.selectedAddIcon = '';
+        renderAddIconPicker();
         state.textRows = [
             { label: 'NIK / Nomor Dokumen', value: '' },
             { label: 'Nama Lengkap', value: '' },
@@ -1673,6 +1971,9 @@
 
             if (insertError) throw insertError;
 
+            if (state.selectedAddIcon && inserted?.id) {
+                setDocCustomIcon(inserted.id, state.selectedAddIcon);
+            }
             state.documents.unshift(inserted);
             closeAddModal();
             state.activeCategory = 'Semua';
@@ -1888,10 +2189,69 @@
             });
         });
 
+        // Theme & Dark Mode Settings Modal
+        els['open-theme-modal-btn']?.addEventListener('click', openThemeModal);
+        els['login-theme-btn']?.addEventListener('click', openThemeModal);
+        els['close-theme-btn']?.addEventListener('click', closeThemeModal);
+        els['done-theme-btn']?.addEventListener('click', closeThemeModal);
+        els['theme-backdrop']?.addEventListener('click', closeThemeModal);
+
+        els['theme-modal']?.addEventListener('click', (e) => {
+            const modeBtn = e.target.closest('.color-mode-btn');
+            if (modeBtn) {
+                applyTheme(state.theme, modeBtn.dataset.colorMode);
+                return;
+            }
+            const themeBtn = e.target.closest('.theme-card-btn');
+            if (themeBtn) {
+                applyTheme(themeBtn.dataset.themeId, state.colorMode);
+            }
+        });
+
+        // Add Modal Icon Picker
+        els['add-icon-picker']?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.add-icon-btn');
+            if (!btn) return;
+            state.selectedAddIcon = btn.dataset.addIcon || '';
+            renderAddIconPicker();
+        });
+
+        // Preview Modal Icon Switcher
+        els['change-preview-icon-btn']?.addEventListener('click', () => {
+            const bar = els['preview-icon-picker-bar'];
+            if (!bar) return;
+            const willShow = bar.classList.contains('hidden');
+            bar.classList.toggle('hidden', !willShow);
+            if (willShow) {
+                renderPreviewIconPicker();
+            }
+        });
+
+        els['reset-preview-icon-btn']?.addEventListener('click', () => {
+            const doc = state.preview.doc;
+            if (!doc) return;
+            setDocCustomIcon(doc.id, '');
+            renderPreviewIconPicker();
+            renderDocumentGrid();
+            showToast('Ikon card dikembalikan ke default', 'info');
+        });
+
+        els['preview-icon-grid']?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.preview-icon-btn');
+            const doc = state.preview.doc;
+            if (!btn || !doc) return;
+            setDocCustomIcon(doc.id, btn.dataset.previewIcon || '');
+            renderPreviewIconPicker();
+            renderDocumentGrid();
+            showToast('Ikon card berhasil diubah', 'success');
+        });
+
         // Global keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                if (!els['preview-modal'].classList.contains('hidden')) {
+                if (els['theme-modal'] && !els['theme-modal'].classList.contains('hidden')) {
+                    closeThemeModal();
+                } else if (!els['preview-modal'].classList.contains('hidden')) {
                     closePreviewModal();
                 } else if (!els['add-modal'].classList.contains('hidden')) {
                     closeAddModal();
@@ -1901,6 +2261,7 @@
                 !els['dashboard-view'].classList.contains('hidden') &&
                 els['preview-modal'].classList.contains('hidden') &&
                 els['add-modal'].classList.contains('hidden') &&
+                (!els['theme-modal'] || els['theme-modal'].classList.contains('hidden')) &&
                 !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
             ) {
                 e.preventDefault();
@@ -1914,6 +2275,8 @@
     // ------------------------------------------------------------------------
     async function init() {
         cacheElements();
+        loadThemeSettings();
+        loadCustomIcons();
         bindEvents();
         refreshIcons();
 

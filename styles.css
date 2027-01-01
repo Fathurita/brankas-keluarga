@@ -1,32 +1,265 @@
 /* ============================================================================
-   Brankas Dokumen Keluarga — Custom Styles (complements Tailwind CSS CDN)
-   Aesthetic: Calm Archival Family Vault
+   Brankas Dokumen Keluarga — Custom Styles & Dynamic Themes
+   Supports 8 Themes + Light/Dark Mode (saved per-device in localStorage)
    ============================================================================ */
 
 :root {
-    --vault-bg: #f5f4ef;
-    --vault-surface: #ffffff;
-    --vault-surface-muted: #faf9f6;
-    --vault-border: #e4e0d5;
-    --vault-border-strong: #d3cec0;
-    --vault-primary: #16423c;
-    --vault-primary-hover: #0f2f2b;
-    --vault-primary-soft: #eaf2f0;
-    --vault-ink: #1b201e;
-    --vault-ink-secondary: #56605c;
-    --vault-ink-muted: #7f8883;
-    --vault-amber: #8a5a14;
-    --vault-shadow-sm: 0 1px 2px rgba(22, 34, 29, 0.04), 0 1px 3px rgba(22, 34, 29, 0.03);
-    --vault-shadow-md: 0 6px 20px -6px rgba(22, 34, 29, 0.08), 0 2px 6px -2px rgba(22, 34, 29, 0.04);
-    --vault-shadow-lg: 0 24px 48px -12px rgba(18, 30, 25, 0.18), 0 8px 18px -6px rgba(18, 30, 25, 0.08);
+    /* Default Theme: Light Grey & Emerald Teal */
+    --vault-bg-rgb: 243 244 246;
+    --vault-surface-rgb: 255 255 255;
+    --vault-muted-rgb: 248 250 251;
+    --vault-border-rgb: 226 230 235;
+    --vault-border-strong-rgb: 203 210 218;
+    --vault-primary-rgb: 13 148 136;
+    --vault-primary-hover-rgb: 15 118 110;
+    --vault-soft-rgb: 236 253 245;
+    --vault-ink-rgb: 24 30 36;
+    --vault-secondary-rgb: 82 93 105;
+    --vault-subtle-rgb: 120 132 145;
+
+    --vault-bg-gradient: linear-gradient(155deg, #F3F4F6 0%, #E5E7EB 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F2F9F8 100%);
+    --vault-card-hover-border: rgba(13, 148, 136, 0.38);
+    --vault-header-bg: rgba(243, 244, 246, 0.86);
+    --vault-preview-canvas-bg: #e7eaee;
+
+    --vault-bg: rgb(var(--vault-bg-rgb));
+    --vault-surface: rgb(var(--vault-surface-rgb));
+    --vault-surface-muted: rgb(var(--vault-muted-rgb));
+    --vault-border: rgb(var(--vault-border-rgb));
+    --vault-border-strong: rgb(var(--vault-border-strong-rgb));
+    --vault-primary: rgb(var(--vault-primary-rgb));
+    --vault-primary-hover: rgb(var(--vault-primary-hover-rgb));
+    --vault-primary-soft: rgb(var(--vault-soft-rgb));
+    --vault-ink: rgb(var(--vault-ink-rgb));
+    --vault-ink-secondary: rgb(var(--vault-secondary-rgb));
+    --vault-ink-muted: rgb(var(--vault-subtle-rgb));
+
+    --vault-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --vault-shadow-md: 0 8px 22px -6px rgba(15, 23, 42, 0.1), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --vault-shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.2), 0 8px 18px -6px rgba(15, 23, 42, 0.08);
 }
 
+/* ============================================================================
+   8 THEME DEFINITIONS — LIGHT MODE
+   ============================================================================ */
+
+/* 1. Light Grey & Cobalt Blue */
+[data-theme="cobalt"] {
+    --vault-bg-rgb: 243 244 246;
+    --vault-primary-rgb: 37 99 235;
+    --vault-primary-hover-rgb: 29 78 216;
+    --vault-soft-rgb: 239 246 255;
+    --vault-bg-gradient: linear-gradient(155deg, #F3F4F6 0%, #E5E7EB 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F3F6FC 100%);
+    --vault-card-hover-border: rgba(37, 99, 235, 0.36);
+    --vault-header-bg: rgba(243, 244, 246, 0.86);
+}
+
+/* 2. Light Grey & Emerald Teal */
+[data-theme="emerald"] {
+    --vault-bg-rgb: 243 244 246;
+    --vault-primary-rgb: 13 148 136;
+    --vault-primary-hover-rgb: 15 118 110;
+    --vault-soft-rgb: 236 253 245;
+    --vault-bg-gradient: linear-gradient(155deg, #F3F4F6 0%, #E5E7EB 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F1F9F8 100%);
+    --vault-card-hover-border: rgba(13, 148, 136, 0.38);
+    --vault-header-bg: rgba(243, 244, 246, 0.86);
+}
+
+/* 3. Slate Grey & Indigo Violet */
+[data-theme="indigo"] {
+    --vault-bg-rgb: 226 232 240;
+    --vault-border-rgb: 210 218 230;
+    --vault-border-strong-rgb: 186 198 214;
+    --vault-primary-rgb: 79 70 229;
+    --vault-primary-hover-rgb: 67 56 202;
+    --vault-soft-rgb: 238 242 255;
+    --vault-bg-gradient: linear-gradient(155deg, #E2E8F0 0%, #CBD5E1 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F2F3FC 100%);
+    --vault-card-hover-border: rgba(79, 70, 229, 0.36);
+    --vault-header-bg: rgba(226, 232, 240, 0.86);
+}
+
+/* 4. Warm Stone & Terracotta */
+[data-theme="terracotta"] {
+    --vault-bg-rgb: 239 234 226;
+    --vault-muted-rgb: 250 248 244;
+    --vault-border-rgb: 226 218 206;
+    --vault-border-strong-rgb: 206 196 181;
+    --vault-primary-rgb: 194 65 12;
+    --vault-primary-hover-rgb: 154 52 18;
+    --vault-soft-rgb: 255 247 237;
+    --vault-bg-gradient: linear-gradient(155deg, #EFEAE2 0%, #E2D9CC 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #FAF4EE 100%);
+    --vault-card-hover-border: rgba(194, 65, 12, 0.36);
+    --vault-header-bg: rgba(239, 234, 226, 0.88);
+    --vault-preview-canvas-bg: #ebe4da;
+}
+
+/* 5. Soft Grey & Forest Sage */
+[data-theme="sage"] {
+    --vault-bg-rgb: 237 241 238;
+    --vault-muted-rgb: 247 250 248;
+    --vault-border-rgb: 217 226 219;
+    --vault-border-strong-rgb: 193 207 197;
+    --vault-primary-rgb: 22 101 52;
+    --vault-primary-hover-rgb: 20 83 45;
+    --vault-soft-rgb: 240 253 244;
+    --vault-bg-gradient: linear-gradient(155deg, #EDF1EE 0%, #DFE7E1 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F2F7F3 100%);
+    --vault-card-hover-border: rgba(22, 101, 52, 0.36);
+    --vault-header-bg: rgba(237, 241, 238, 0.88);
+}
+
+/* 6. Cool Grey & Crimson Coral */
+[data-theme="crimson"] {
+    --vault-bg-rgb: 241 243 246;
+    --vault-border-rgb: 222 226 234;
+    --vault-border-strong-rgb: 198 205 216;
+    --vault-primary-rgb: 225 29 72;
+    --vault-primary-hover-rgb: 190 18 60;
+    --vault-soft-rgb: 255 241 242;
+    --vault-bg-gradient: linear-gradient(155deg, #F1F3F6 0%, #E4E8EE 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #FDF3F5 100%);
+    --vault-card-hover-border: rgba(225, 29, 72, 0.36);
+    --vault-header-bg: rgba(241, 243, 246, 0.88);
+}
+
+/* 7. Silver Grey & Royal Amber */
+[data-theme="amber"] {
+    --vault-bg-rgb: 226 229 233;
+    --vault-border-rgb: 212 216 223;
+    --vault-border-strong-rgb: 189 195 204;
+    --vault-primary-rgb: 217 119 6;
+    --vault-primary-hover-rgb: 180 83 9;
+    --vault-soft-rgb: 255 251 235;
+    --vault-bg-gradient: linear-gradient(155deg, #E2E5E9 0%, #D5D9E0 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #FCF7EC 100%);
+    --vault-card-hover-border: rgba(217, 119, 6, 0.38);
+    --vault-header-bg: rgba(226, 229, 233, 0.88);
+}
+
+/* 8. Pure Grey & Obsidian Monochrome */
+[data-theme="obsidian"] {
+    --vault-bg-rgb: 244 244 245;
+    --vault-border-rgb: 228 228 231;
+    --vault-border-strong-rgb: 212 212 216;
+    --vault-primary-rgb: 24 24 27;
+    --vault-primary-hover-rgb: 9 9 11;
+    --vault-soft-rgb: 244 244 245;
+    --vault-bg-gradient: linear-gradient(155deg, #F4F4F5 0%, #E4E4E7 100%);
+    --vault-card-gradient: linear-gradient(160deg, #FFFFFF 0%, #F5F5F7 100%);
+    --vault-card-hover-border: rgba(24, 24, 27, 0.35);
+    --vault-header-bg: rgba(244, 244, 245, 0.88);
+}
+
+/* ============================================================================
+   DARK MODE OVERRIDES (Applies to all 8 themes)
+   ============================================================================ */
+[data-mode="dark"] {
+    --vault-bg-rgb: 15 18 23;
+    --vault-surface-rgb: 24 29 36;
+    --vault-muted-rgb: 31 37 46;
+    --vault-border-rgb: 45 53 66;
+    --vault-border-strong-rgb: 63 74 92;
+    --vault-ink-rgb: 241 245 249;
+    --vault-secondary-rgb: 181 192 206;
+    --vault-subtle-rgb: 132 145 162;
+
+    --vault-header-bg: rgba(15, 18, 23, 0.86);
+    --vault-preview-canvas-bg: #101419;
+
+    --vault-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.22);
+    --vault-shadow-md: 0 10px 24px -6px rgba(0, 0, 0, 0.45), 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+    --vault-shadow-lg: 0 24px 52px -12px rgba(0, 0, 0, 0.65), 0 8px 18px -6px rgba(0, 0, 0, 0.35);
+}
+
+[data-mode="dark"][data-theme="cobalt"] {
+    --vault-primary-rgb: 59 130 246;
+    --vault-primary-hover-rgb: 37 99 235;
+    --vault-soft-rgb: 30 58 138;
+    --vault-bg-gradient: linear-gradient(155deg, #0F141D 0%, #161F30 100%);
+    --vault-card-gradient: linear-gradient(160deg, #1B222E 0%, #151C28 100%);
+    --vault-card-hover-border: rgba(59, 130, 246, 0.5);
+}
+
+[data-mode="dark"][data-theme="emerald"] {
+    --vault-primary-rgb: 20 184 166;
+    --vault-primary-hover-rgb: 13 148 136;
+    --vault-soft-rgb: 19 78 74;
+    --vault-bg-gradient: linear-gradient(155deg, #0E1516 0%, #132223 100%);
+    --vault-card-gradient: linear-gradient(160deg, #192426 0%, #131C1E 100%);
+    --vault-card-hover-border: rgba(20, 184, 166, 0.5);
+}
+
+[data-mode="dark"][data-theme="indigo"] {
+    --vault-primary-rgb: 99 102 241;
+    --vault-primary-hover-rgb: 79 70 229;
+    --vault-soft-rgb: 49 46 129;
+    --vault-bg-gradient: linear-gradient(155deg, #11131E 0%, #191D30 100%);
+    --vault-card-gradient: linear-gradient(160deg, #1D2133 0%, #161928 100%);
+    --vault-card-hover-border: rgba(99, 102, 241, 0.5);
+}
+
+[data-mode="dark"][data-theme="terracotta"] {
+    --vault-primary-rgb: 234 88 12;
+    --vault-primary-hover-rgb: 194 65 12;
+    --vault-soft-rgb: 124 45 18;
+    --vault-bg-gradient: linear-gradient(155deg, #171311 0%, #241C18 100%);
+    --vault-card-gradient: linear-gradient(160deg, #251E1B 0%, #1C1715 100%);
+    --vault-card-hover-border: rgba(234, 88, 12, 0.5);
+}
+
+[data-mode="dark"][data-theme="sage"] {
+    --vault-primary-rgb: 22 163 74;
+    --vault-primary-hover-rgb: 21 128 61;
+    --vault-soft-rgb: 20 83 45;
+    --vault-bg-gradient: linear-gradient(155deg, #101612 0%, #17211B 100%);
+    --vault-card-gradient: linear-gradient(160deg, #1B241E 0%, #141C17 100%);
+    --vault-card-hover-border: rgba(22, 163, 74, 0.5);
+}
+
+[data-mode="dark"][data-theme="crimson"] {
+    --vault-primary-rgb: 244 63 94;
+    --vault-primary-hover-rgb: 225 29 72;
+    --vault-soft-rgb: 136 19 55;
+    --vault-bg-gradient: linear-gradient(155deg, #171115 0%, #24171E 100%);
+    --vault-card-gradient: linear-gradient(160deg, #261B21 0%, #1C1419 100%);
+    --vault-card-hover-border: rgba(244, 63, 94, 0.5);
+}
+
+[data-mode="dark"][data-theme="amber"] {
+    --vault-primary-rgb: 217 119 6;
+    --vault-primary-hover-rgb: 180 83 9;
+    --vault-soft-rgb: 120 53 15;
+    --vault-bg-gradient: linear-gradient(155deg, #151411 0%, #211D16 100%);
+    --vault-card-gradient: linear-gradient(160deg, #231F19 0%, #1A1713 100%);
+    --vault-card-hover-border: rgba(217, 119, 6, 0.5);
+}
+
+[data-mode="dark"][data-theme="obsidian"] {
+    --vault-primary-rgb: 63 63 70;
+    --vault-primary-hover-rgb: 82 82 91;
+    --vault-soft-rgb: 39 39 42;
+    --vault-bg-gradient: linear-gradient(155deg, #0D0D10 0%, #18181C 100%);
+    --vault-card-gradient: linear-gradient(160deg, #1E1E22 0%, #161619 100%);
+    --vault-card-hover-border: rgba(161, 161, 170, 0.45);
+}
+
+/* ============================================================================
+   BASE & LAYOUT SURFACES
+   ============================================================================ */
 html, body {
     background-color: var(--vault-bg);
+    background-image: var(--vault-bg-gradient);
+    background-attachment: fixed;
     color: var(--vault-ink);
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .font-mono-num {
@@ -34,36 +267,38 @@ html, body {
     font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Soft archival paper wash for Login backdrop */
 .vault-login-backdrop {
-    background:
-        radial-gradient(ellipse 70% 55% at 50% 0%, rgba(22, 66, 60, 0.075), transparent 70%),
-        radial-gradient(ellipse 50% 45% at 90% 95%, rgba(168, 148, 112, 0.09), transparent 65%),
-        var(--vault-bg);
+    background-image:
+        radial-gradient(ellipse 70% 55% at 50% 0%, rgb(var(--vault-primary-rgb) / 0.12), transparent 70%),
+        var(--vault-bg-gradient);
 }
 
-/* Subtle header glass surface */
 .vault-header {
-    background: rgba(245, 244, 239, 0.88);
+    background: var(--vault-header-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(228, 224, 213, 0.9);
+    border-bottom: 1px solid var(--vault-border);
 }
 
-/* Quick-Action Document Card */
+.vault-preview-canvas-area {
+    background-color: var(--vault-preview-canvas-bg);
+}
+
+/* Quick-Action Document Card with Theme Gradient */
 .doc-quick-card {
-    background: var(--vault-surface);
+    background-color: var(--vault-surface);
+    background-image: var(--vault-card-gradient);
     border: 1px solid var(--vault-border);
     box-shadow: var(--vault-shadow-sm);
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 0.18s ease,
                 border-color 0.18s ease,
-                background-color 0.18s ease;
+                background-image 0.2s ease;
 }
 
 .doc-quick-card:hover {
     transform: translateY(-2px);
-    border-color: #b7c6c2;
+    border-color: var(--vault-card-hover-border);
     box-shadow: var(--vault-shadow-md);
 }
 
@@ -83,6 +318,23 @@ html, body {
 .doc-quick-card:hover .card-arrow {
     transform: translateX(3px);
     color: var(--vault-primary);
+}
+
+/* Dark mode adjustments for soft badges & form focus */
+[data-mode="dark"] .text-vault-primary-soft-ink {
+    color: #f1f5f9;
+}
+
+[data-mode="dark"][data-theme="obsidian"] .doc-card-icon-box {
+    background-color: rgba(244, 244, 245, 0.12);
+    color: #e4e4e7;
+    border-color: rgba(244, 244, 245, 0.22);
+}
+
+[data-mode="dark"] input:focus,
+[data-mode="dark"] select:focus,
+[data-mode="dark"] textarea:focus {
+    background-color: rgb(var(--vault-surface-rgb)) !important;
 }
 
 /* Modal animations */
@@ -111,7 +363,6 @@ html, body {
     box-shadow: var(--vault-shadow-lg);
 }
 
-/* Toast animations */
 @keyframes toastSlideUp {
     from {
         opacity: 0;
@@ -127,9 +378,10 @@ html, body {
     animation: toastSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Official-style Structured Text Document Card */
+/* Official-style Structured Text Document Card (always crisp white for HD export & legibility) */
 .structured-doc-card {
     background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+    color: #1b201e;
     border: 1px solid #d7d2c5;
     box-shadow: 0 12px 32px -12px rgba(22, 34, 29, 0.14), 0 2px 6px rgba(22, 34, 29, 0.04);
     position: relative;
@@ -141,12 +393,12 @@ html, body {
     position: absolute;
     inset: 0 0 auto 0;
     height: 6px;
-    background: linear-gradient(90deg, #16423c 0%, #245e55 60%, #8a7549 100%);
+    background: linear-gradient(90deg, rgb(var(--vault-primary-rgb)) 0%, rgb(var(--vault-primary-hover-rgb)) 100%);
 }
 
 .structured-doc-card-seal {
-    background: radial-gradient(circle at 30% 30%, rgba(22, 66, 60, 0.06), rgba(22, 66, 60, 0.02));
-    border: 1px solid rgba(22, 66, 60, 0.12);
+    background: rgb(var(--vault-primary-rgb) / 0.08);
+    border: 1px solid rgb(var(--vault-primary-rgb) / 0.18);
 }
 
 .structured-field-row {
@@ -163,7 +415,7 @@ html, body {
 /* Dropzone active state */
 .dropzone-active {
     border-color: var(--vault-primary) !important;
-    background-color: var(--vault-primary-soft) !important;
+    background-color: rgb(var(--vault-primary-rgb) / 0.12) !important;
 }
 
 /* Scrollbar hiding for horizontal filter bar */
@@ -175,7 +427,7 @@ html, body {
     scrollbar-width: none;
 }
 
-/* Subtle custom scrollbar for modals & preview panes */
+/* Subtle custom scrollbar */
 .vault-scroll::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -184,11 +436,8 @@ html, body {
     background: transparent;
 }
 .vault-scroll::-webkit-scrollbar-thumb {
-    background: #cbc6b8;
+    background: rgb(var(--vault-border-strong-rgb));
     border-radius: 9999px;
-}
-.vault-scroll::-webkit-scrollbar-thumb:hover {
-    background: #aea898;
 }
 
 /* Offscreen high-resolution export staging container */
@@ -202,14 +451,14 @@ html, body {
 
 /* Crisp PDF canvas presentation */
 .pdf-page-canvas {
-    box-shadow: 0 10px 28px -10px rgba(22, 34, 29, 0.18), 0 0 0 1px rgba(215, 210, 197, 0.9);
+    box-shadow: 0 10px 28px -10px rgba(22, 34, 29, 0.22), 0 0 0 1px rgba(215, 210, 197, 0.9);
     background: #ffffff;
     border-radius: 6px;
     max-width: 100%;
     height: auto;
 }
 
-/* Category pill colors (muted archival tones) */
+/* Category pill colors */
 .cat-kependudukan { background-color: #e6f0ec; color: #194d3f; }
 .cat-kesehatan    { background-color: #e6eff6; color: #1f4b6e; }
 .cat-pajak        { background-color: #f9efd9; color: #7a4f12; }
@@ -217,3 +466,11 @@ html, body {
 .cat-pendidikan   { background-color: #eceef7; color: #364170; }
 .cat-sosmed       { background-color: #f3eaf1; color: #6b2d56; }
 .cat-lainnya      { background-color: #edede7; color: #4d534e; }
+
+[data-mode="dark"] .cat-kependudukan { background-color: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+[data-mode="dark"] .cat-kesehatan    { background-color: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+[data-mode="dark"] .cat-pajak        { background-color: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+[data-mode="dark"] .cat-kendaraan    { background-color: rgba(234, 88, 12, 0.18);  color: #fdba74; }
+[data-mode="dark"] .cat-pendidikan   { background-color: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+[data-mode="dark"] .cat-sosmed       { background-color: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
+[data-mode="dark"] .cat-lainnya      { background-color: rgba(148, 163, 184, 0.18); color: #cbd5e1; }

@@ -25,17 +25,17 @@
                     },
                     colors: {
                         vault: {
-                            bg: '#F5F4EF',
-                            surface: '#FFFFFF',
-                            muted: '#FAF9F6',
-                            border: '#E4E0D5',
-                            borderStrong: '#D3CEC0',
-                            primary: '#16423C',
-                            primaryHover: '#0F2F2B',
-                            soft: '#EAF2F0',
-                            ink: '#1B201E',
-                            secondary: '#56605C',
-                            subtle: '#7F8883',
+                            bg: 'rgb(var(--vault-bg-rgb) / <alpha-value>)',
+                            surface: 'rgb(var(--vault-surface-rgb) / <alpha-value>)',
+                            muted: 'rgb(var(--vault-muted-rgb) / <alpha-value>)',
+                            border: 'rgb(var(--vault-border-rgb) / <alpha-value>)',
+                            borderStrong: 'rgb(var(--vault-border-strong-rgb) / <alpha-value>)',
+                            primary: 'rgb(var(--vault-primary-rgb) / <alpha-value>)',
+                            primaryHover: 'rgb(var(--vault-primary-hover-rgb) / <alpha-value>)',
+                            soft: 'rgb(var(--vault-soft-rgb) / <alpha-value>)',
+                            ink: 'rgb(var(--vault-ink-rgb) / <alpha-value>)',
+                            secondary: 'rgb(var(--vault-secondary-rgb) / <alpha-value>)',
+                            subtle: 'rgb(var(--vault-subtle-rgb) / <alpha-value>)',
                         }
                     }
                 }
@@ -44,7 +44,7 @@
     </script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261230-2">
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
@@ -77,7 +77,18 @@
     <!-- ===================================================================== -->
     <!-- 1. HALAMAN LOGIN AMAN (Tanpa Tombol Daftar / Register)                -->
     <!-- ===================================================================== -->
-    <main id="login-view" class="hidden min-h-screen vault-login-backdrop flex flex-col items-center justify-center px-4 py-10">
+    <main id="login-view" class="hidden relative min-h-screen vault-login-backdrop flex flex-col items-center justify-center px-4 py-10">
+        <button
+            type="button"
+            id="login-theme-btn"
+            title="Atur Tema & Mode Gelap/Terang"
+            aria-label="Atur Tema & Mode Gelap/Terang"
+            class="absolute top-4 right-4 h-9 px-3 rounded-xl bg-vault-surface/90 border border-vault-border hover:border-vault-borderStrong text-vault-secondary hover:text-vault-ink text-xs font-medium inline-flex items-center gap-1.5 shadow-sm transition"
+        >
+            <i data-lucide="palette" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Tema</span>
+        </button>
+
         <div class="w-full max-w-[410px]">
             <!-- Brand Identity -->
             <div class="text-center mb-7">
@@ -195,6 +206,16 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <button
                         type="button"
+                        id="open-theme-modal-btn"
+                        title="Pengaturan Tema & Mode Gelap/Terang"
+                        aria-label="Pengaturan Tema & Mode Gelap/Terang"
+                        class="h-9 sm:h-10 w-9 sm:w-auto sm:px-3 rounded-xl bg-vault-surface border border-vault-border hover:border-vault-borderStrong text-vault-secondary hover:text-vault-ink text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 transition"
+                    >
+                        <i data-lucide="palette" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Tema</span>
+                    </button>
+                    <button
+                        type="button"
                         id="open-add-modal-btn"
                         class="h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-vault-primary hover:bg-vault-primaryHover active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-1.5 transition"
                     >
@@ -206,7 +227,7 @@
                         id="logout-btn"
                         title="Keluar dari Brankas"
                         aria-label="Keluar dari Brankas"
-                        class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-vault-surface border border-vault-border hover:border-red-200 hover:bg-red-50 hover:text-red-700 text-vault-secondary text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition"
+                        class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-vault-surface border border-vault-border hover:border-red-300 hover:bg-red-500/10 hover:text-red-500 text-vault-secondary text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition"
                     >
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Keluar</span>
@@ -337,6 +358,15 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 id="preview-modal-title" class="text-base sm:text-lg font-bold tracking-tight text-vault-ink truncate">—</h2>
                         <span id="preview-type-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-vault-soft text-vault-primary"></span>
+                        <button
+                            type="button"
+                            id="change-preview-icon-btn"
+                            title="Ganti ikon card dokumen ini"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-vault-muted border border-vault-border hover:border-vault-primary text-vault-secondary hover:text-vault-primary transition"
+                        >
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            <span>Ganti Ikon</span>
+                        </button>
                     </div>
                     <div id="preview-meta" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vault-secondary"></div>
                 </div>
@@ -350,6 +380,15 @@
                 </button>
             </div>
 
+            <!-- Collapsible Icon Picker Bar for Existing Card -->
+            <div id="preview-icon-picker-bar" class="hidden px-4 sm:px-6 py-3 bg-vault-muted border-b border-vault-border shrink-0">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-semibold text-vault-ink">Pilih Ikon Card</span>
+                    <button type="button" id="reset-preview-icon-btn" class="text-[11px] font-medium text-vault-primary hover:underline">Reset Default</button>
+                </div>
+                <div id="preview-icon-grid" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
             <!-- Toolbar (PDF page controls / Image zoom / Copy all) -->
             <div id="preview-toolbar" class="hidden px-4 sm:px-6 py-2 bg-vault-muted border-b border-vault-border flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
                 <div id="preview-toolbar-left" class="flex items-center gap-2"></div>
@@ -357,7 +396,7 @@
             </div>
 
             <!-- Preview Content Area -->
-            <div id="preview-body" class="flex-1 overflow-auto vault-scroll bg-[#eceae3] p-4 sm:p-6 flex items-start justify-center min-h-[300px]">
+            <div id="preview-body" class="flex-1 overflow-auto vault-scroll vault-preview-canvas-area p-4 sm:p-6 flex items-start justify-center min-h-[300px]">
                 <!-- Dynamic preview injected by JS: spinner, image, PDF canvas, or structured text card -->
             </div>
 
@@ -525,6 +564,16 @@
                             class="w-full h-10 px-3.5 rounded-xl bg-vault-muted border border-vault-border text-sm text-vault-ink placeholder:text-vault-subtle focus:outline-none focus:bg-white focus:border-vault-primary focus:ring-2 focus:ring-vault-primary/15 transition"
                         >
                     </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="block text-xs font-semibold text-vault-ink">Ikon Card <span class="font-normal text-vault-subtle">(Opsional)</span></span>
+                            <span id="add-icon-selected-label" class="text-[11px] text-vault-subtle">Otomatis</span>
+                        </div>
+                        <div id="add-icon-picker" class="flex flex-wrap gap-1.5 p-2 rounded-xl bg-vault-muted border border-vault-border">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- MODE 1: Upload Gambar (JPG/PNG) -->
@@ -650,6 +699,77 @@
         </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- 5. PENGATURAN TEMA & MODE GELAP/TERANG MODAL (Lokal per Perangkat)    -->
+    <!-- ===================================================================== -->
+    <div id="theme-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="theme-modal-title">
+        <div id="theme-backdrop" class="absolute inset-0 bg-[#131a17]/65 backdrop-blur-[2px] modal-backdrop-enter"></div>
+
+        <div class="relative z-10 w-full max-w-lg max-h-[92vh] flex flex-col bg-vault-surface rounded-2xl border border-vault-border overflow-hidden modal-panel-enter">
+            <div class="px-5 py-4 border-b border-vault-border flex items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h2 id="theme-modal-title" class="text-base sm:text-lg font-bold tracking-tight text-vault-ink">Tema &amp; Tampilan</h2>
+                    <p class="text-xs text-vault-secondary mt-0.5">Tersimpan lokal khusus di perangkat ini.</p>
+                </div>
+                <button
+                    type="button"
+                    id="close-theme-btn"
+                    aria-label="Tutup pengaturan tema"
+                    class="p-2 -mr-1 rounded-xl text-vault-subtle hover:text-vault-ink hover:bg-vault-muted transition"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto vault-scroll px-5 py-5 space-y-5">
+                <!-- Mode Gelap / Terang -->
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-vault-secondary mb-2">Mode Tampilan</span>
+                    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-vault-muted border border-vault-border">
+                        <button
+                            type="button"
+                            data-color-mode="light"
+                            class="color-mode-btn h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition"
+                        >
+                            <i data-lucide="sun" class="w-4 h-4"></i>
+                            <span>Mode Terang</span>
+                        </button>
+                        <button
+                            type="button"
+                            data-color-mode="dark"
+                            class="color-mode-btn h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition"
+                        >
+                            <i data-lucide="moon" class="w-4 h-4"></i>
+                            <span>Mode Gelap</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 8 Pilihan Tema Warna & Gradasi -->
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-vault-secondary mb-2.5">Pilihan Tema &amp; Gradasi</span>
+                    <div id="theme-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-vault-border bg-vault-muted flex items-center justify-between gap-3 shrink-0">
+                <span class="text-[11px] text-vault-subtle flex items-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Aktif otomatis di browser ini</span>
+                </span>
+                <button
+                    type="button"
+                    id="done-theme-btn"
+                    class="h-9 px-4 rounded-xl bg-vault-primary hover:bg-vault-primaryHover text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+                >
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Offscreen container for HD JPG / PDF card rendering -->
     <div id="export-staging" aria-hidden="true"></div>
 
@@ -658,6 +778,6 @@
 
     <!-- App Scripts -->
     <script src="config.js" defer></script>
-    <script src="app.js" defer></script>
+    <script src="app.js?v=20261230-2" defer></script>
 </body>
 </html>
